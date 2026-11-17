@@ -1,784 +1,263 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Takwim SPBM 2026 - PPD Subis</title>
-  
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Firebase SDK (Compat) & Bootstrap Bundle -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  
-  <style>
-    :root { 
-      --primary-red: #d32f2f; 
-      --dark-red: #b71c1c; 
-      --gold: #ffc107; 
-      --bg-color: #f8f9fa;
-    }
-    body { background-color: var(--bg-color); font-family: 'Inter', sans-serif; padding-bottom: 80px; }
-    
-    .brand-header { 
-      background: linear-gradient(135deg, var(--dark-red), var(--primary-red)); 
-      color: white; padding: 2rem 1.5rem; border-radius: 16px; margin-bottom: 25px; 
-      box-shadow: 0 10px 20px rgba(211, 47, 47, 0.15); position: relative; overflow: hidden;
-    }
-
-    .btn-add {
-      background-color: var(--gold); color: #000; font-weight: 700; border: none;
-      padding: 10px 24px; border-radius: 50px; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 15px; cursor: pointer;
-    }
-    .btn-add:hover { background-color: #e0a800; transform: translateY(-3px); color: #000; box-shadow: 0 6px 12px rgba(0,0,0,0.15);}
-
-    /* Floating Action Button untuk Mobile */
-    .fab-mobile {
-      position: fixed; bottom: 20px; right: 20px;
-      width: 60px; height: 60px; border-radius: 50%;
-      background-color: var(--primary-red); color: white;
-      display: flex; justify-content: center; align-items: center;
-      box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
-      z-index: 1000; cursor: pointer; transition: transform 0.3s ease;
-    }
-    .fab-mobile:active { transform: scale(0.9); }
-
-    .filter-card { background: white; border-top: 5px solid var(--primary-red); padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 25px; }
-    
-    .table-container { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-    .table thead { background-color: var(--primary-red); color: white; }
-    .table th { text-align: center; vertical-align: middle !important; font-size: 0.85rem; padding: 16px; border: none; letter-spacing: 0.5px;}
-    .table td { vertical-align: middle !important; padding: 15px 12px !important; border: 1px solid #f0f0f0; font-size: 0.9rem;}
-    
-    .table tbody tr:nth-child(odd) { background-color: #ffffff; }
-    .table tbody tr:nth-child(even) { background-color: #fff9f9; } 
-    .table tbody tr:hover { background-color: #ffe8e8 !important; transition: 0.2s; }
-
-    .program-badge { padding: 6px 12px; border-radius: 8px; display: inline-block; margin: 4px 2px; font-weight: 600; font-size: 0.85rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);}
-    
-    .inner-card {
-      background: #ffffff; border: 1px solid #e9ecef; border-radius: 8px; padding: 10px; margin-bottom: 8px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 70px;
-    }
-    .inner-card:last-child { margin-bottom: 0; }
-    
-    .pic-list { margin: 0; padding-left: 1.2rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; color: #444; }
-    .pic-list li { padding-bottom: 4px; line-height: 1.2; text-align: left;}
-
-    /* Reka Bentuk Kad Mudah Alih (Mobile) */
-    .mobile-date-header {
-      background-color: #f1f3f5; padding: 12px 15px; border-radius: 8px; font-weight: 700;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-      border-left: 5px solid var(--primary-red);
-    }
-    .mobile-program-card {
-      background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;
-    }
-    .mobile-field-label { font-size: 0.75rem; color: #888; text-transform: uppercase; font-weight: 600; margin-bottom: 2px;}
-    .mobile-field-value { font-size: 0.95rem; font-weight: 500; margin-bottom: 12px; color: #333;}
-    
-    .loader { display: none; border: 3px solid #f3f3f3; border-top: 3px solid var(--primary-red); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takwim SPBM 2026 - PPD Subis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+:root{--red:#b3261e;--red-d:#8f1d17;--ink:#1c2230;--mute:#667085;--line:#e2e5ea;--bg:#f3f4f6;--card:#fff;--g:#14683c;--gb:#e2f3e9;--b:#27479a;--bb:#e6ecfb;--n:#4b5563;--nb:#eceef1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Public Sans',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f0a8a3;outline-offset:2px}
+.bar{background:var(--card);border-bottom:3px solid var(--red);position:sticky;top:0;z-index:20}
+.bar>div{max-width:1120px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{flex:1;min-width:0}.brand h1{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;font-size:.8rem;color:var(--mute)}
+.who{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;color:var(--mute)}
+#auth{display:flex;align-items:center;gap:10px}
+.lnk{background:none;border:0;color:var(--red);font-weight:600;cursor:pointer;padding:4px;font-size:.85rem}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--nb)}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}.btn.p:hover{background:var(--red-d)}
+.btn:disabled{opacity:.6;cursor:wait}
+main{max-width:1120px;margin:auto;padding:20px 20px 60px}
+.tools{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.seg{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap;font-size:.88rem;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.flt{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr 1fr;gap:10px}
+.flt label{display:grid;gap:3px;font-size:.78rem;color:var(--mute);font-weight:500}
+.flt input,.flt select,.f input{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.85rem;color:var(--mute);gap:10px;flex-wrap:wrap}
+.meta b{color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cols,.row{display:grid;grid-template-columns:minmax(0,2.3fr) 96px minmax(0,1.7fr) minmax(0,1.3fr);gap:16px;padding:12px 18px;align-items:start}
+.cols{background:#fafafb;border-bottom:1px solid var(--line);font-size:.78rem;font-weight:600;color:var(--mute);padding-top:9px;padding-bottom:9px}
+.day{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 18px;background:#f7f8fa;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600;font-size:.9rem}
+.list>.day:first-of-type{border-top:0}
+.pill{font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--nb);color:var(--n)}
+.pill.g{background:var(--gb);color:var(--g)}.pill.b{background:var(--bb);color:var(--b)}.pill.x{background:#f1f1f1;color:#8a8f98}
+.row+.row{border-top:1px solid #eef0f3}.row:hover{background:#fcf6f6}
+.past .row{color:#6b7280}
+.pg{font-weight:600}.sub{font-size:.8rem;color:var(--mute);font-weight:400}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;background:var(--nb);color:var(--n);padding:2px 9px;border-radius:6px}
+.pics{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:.85rem}.pics span+span::before{content:"";}
+.pics span{background:#f6f7f9;border:1px solid #eceef1;border-radius:6px;padding:1px 8px}
+.empty{padding:48px 20px;text-align:center;color:var(--mute)}.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.sk{height:58px;margin:12px 18px;border-radius:8px;background:linear-gradient(90deg,#eef0f3 25%,#f7f8fa 50%,#eef0f3 75%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,24,33,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:1.05rem}
+.f{padding:18px 20px;display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.f label{display:grid;gap:4px;font-size:.82rem;font-weight:600}.f .w{grid-column:1/-1}
+.pk{display:flex;flex-wrap:wrap;gap:8px}
+.pk label{display:flex;align-items:center;gap:6px;border:1px solid #cfd4dc;border-radius:999px;padding:5px 12px;font-weight:500;cursor:pointer}
+.pk label:has(input:checked){background:var(--bb);border-color:var(--b);color:var(--b)}
+.da{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;font-size:.9rem;z-index:50;max-width:92vw;display:none}
+#toast.err{background:var(--red-d)}
+@media(max-width:860px){.flt{grid-template-columns:1fr 1fr}.flt label:first-child{grid-column:1/-1}}
+@media(max-width:760px){
+ .cols{display:none}.row{grid-template-columns:1fr;gap:8px;padding:14px 16px}
+ .row>div[data-l]::before{content:attr(data-l);display:block;font-size:.72rem;color:var(--mute);font-weight:500}
+ .row>.pgc::before{display:none!important}
+ .bar>div{padding:10px 14px}main{padding:14px 12px 60px}.who{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
 </head>
 <body>
+<header class="bar"><div>
+  <div class="brand"><h1>Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis</p></div>
+  <div id="auth"></div>
+  <button class="btn p" id="add">Tambah program</button>
+</div></header>
 
-<div class="container-fluid py-3 px-md-4">
-  <div class="brand-header text-center">
-    <h2 class="fw-bold m-0 text-uppercase tracking-wide">Takwim SPBM 2026</h2>
-    <span class="opacity-75 d-block mt-1 fw-medium letter-spacing-1">PEJABAT PENDIDIKAN DAERAH SUBIS</span>
-    <div id="authStatus" class="small mt-2 opacity-75"></div>
-    <button onclick="mulakanTambahProgram()" class="btn-add d-none d-md-inline-flex">
-      <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
-      TAMBAH PROGRAM BARU
-    </button>
+<main>
+  <section class="tools" aria-label="Tapisan">
+    <div class="seg" id="seg">
+      <button data-p="akan">Akan datang</button><button data-p="minggu">Minggu ini</button><button data-p="bulan">Bulan ini</button><button data-p="depan">Bulan depan</button><button data-p="lepas">Telah lepas</button><button data-p="semua">Semua</button>
+    </div>
+    <div class="flt">
+      <label>Cari program atau tempat<input id="q" type="search" placeholder="Taip untuk mencari"></label>
+      <label>Unit<select id="fUnit"></select></label>
+      <label>PIC<select id="fPic"></select></label>
+      <label>Dari tarikh<input id="d1" type="date"></label>
+      <label>Hingga tarikh<input id="d2" type="date"></label>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span id="cnt"><b>0</b> program</span>
+    <span><span id="upd"></span> <button class="lnk" id="ref">Muat semula</button> <button class="lnk" id="rst">Set semula tapisan</button></span>
   </div>
 
-  <!-- FAB Untuk Mobile -->
-  <div class="fab-mobile d-md-none" onclick="mulakanTambahProgram()">
-    <svg width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
-  </div>
+  <div class="list" id="list" aria-live="polite"></div>
+</main>
 
-  <div class="filter-card">
-    <div class="d-flex justify-content-between align-items-center mb-2 d-md-none">
-      <span class="fw-bold text-muted">Panel Carian & Tapisan</span>
-      <button class="btn btn-sm btn-outline-danger rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-        Buka Penapis
-      </button>
-    </div>
-    
-    <div class="collapse d-md-block" id="filterCollapse">
-      <div class="row g-4 mt-1 mt-md-0">
-        <div class="col-md-12 mb-2 mt-0">
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted">
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
-            </span>
-            <input type="text" id="searchBox" class="form-control border-start-0 ps-0" placeholder="Cari nama program, tempat..." onkeyup="filterData()">
-          </div>
-        </div>
-
-        <div class="col-md-3">
-          <label class="form-label fw-bold text-muted small text-uppercase">Tapis Unit</label>
-          <select id="filterUnit" class="form-select border-0 bg-light" onchange="filterData()">
-            <option value="">-- Semua Unit --</option>
-          </select>
-        </div>
-        
-        <div class="col-md-3">
-          <label class="form-label fw-bold text-muted small text-uppercase">Tapis PIC</label>
-          <select id="filterPic" class="form-select border-0 bg-light shadow-sm" onchange="filterData()">
-            <option value="">-- Semua PIC --</option>
-          </select>
-        </div>
-        
-        <div class="col-md-3">
-          <label class="form-label fw-bold text-muted small text-uppercase">Pilihan Masa</label>
-          <select id="dateRangeOption" class="form-select border-0 bg-light" onchange="handleTimeOptionChange()">
-            <option value="all">Semua Tarikh</option>
-            <option value="thisWeek" selected>Minggu Ini</option>
-            <option value="thisMonth">Bulan Ini</option>
-            <option value="nextMonth">Bulan Depan</option>
-            <option value="specificMonth">Bulan Tertentu...</option>
-            <option value="custom">Julat Tarikh...</option>
-          </select>
-        </div>
-
-        <div id="specificMonthGroup" class="col-md-3 d-none">
-          <label class="form-label fw-bold text-muted small text-uppercase">Bulan Pilihan</label>
-          <select id="selectedMonth" class="form-select border-0 bg-light shadow-sm" onchange="filterData()">
-            <option value="0">Januari</option><option value="1">Februari</option><option value="2">Mac</option>
-            <option value="3">April</option><option value="4">Mei</option><option value="5">Jun</option>
-            <option value="6">Julai</option><option value="7">Ogos</option><option value="8">September</option>
-            <option value="9">Oktober</option><option value="10">November</option><option value="11">Disember</option>
-          </select>
-        </div>
-
-        <div id="customRangeGroup" class="col-md-3 d-none">
-          <label class="form-label fw-bold text-muted small text-uppercase">Mula - Tamat</label>
-          <div class="input-group input-group-sm shadow-sm rounded">
-            <input type="date" id="startDate" class="form-control border-0 bg-light" onchange="filterData()">
-            <input type="date" id="endDate" class="form-control border-0 bg-light" onchange="filterData()">
-          </div>
-        </div>
-        
-        <div class="col-md-12 text-end mt-3">
-          <button onclick="resetFilters()" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-medium">
-            Set Semula
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="table-container mt-2">
-    <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom">
-      <div class="d-flex align-items-center">
-        <div id="loader" class="loader me-3"></div>
-        <span class="fw-bold text-muted small" id="statLabel">Menghubungi Sistem...</span>
-      </div>
-    </div>
-    
-    <!-- Jadual Untuk Paparan Komputer (Desktop) -->
-    <div class="table-responsive d-none d-md-block">
-      <table class="table mb-0">
-        <thead>
-          <tr>
-            <th style="width: 12%">TARIKH</th>
-            <th style="width: 25%">PROGRAM</th>
-            <th style="width: 15%">UNIT</th>
-            <th style="width: 15%">PIC</th>
-            <th style="width: 13%">TAMAT</th>
-            <th>TEMPAT</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-
-    <!-- Kad Untuk Paparan Telefon (Mobile) -->
-    <div id="mobileCardContainer" class="d-md-none p-3 bg-white">
-        <!-- Kad akan dijana di sini oleh JavaScript -->
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="modalTambahProgram" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow-lg">
-      <div class="modal-header bg-dark text-white border-0">
-        <h5 class="modal-title fw-bold">Daftar Program Baru</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body p-4 bg-light">
-        <form id="formTambahProgram" onsubmit="hantarDataKeFirebase(event)">
-          <div class="row g-3">
-            <div class="col-md-12">
-              <label class="form-label fw-bold small text-muted">Nama Program <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="formProgram" required placeholder="Contoh: Bengkel Pemantapan ICT">
-            </div>
-            
-            <div class="col-md-6">
-              <label class="form-label fw-bold small text-muted">Tarikh Mula <span class="text-danger">*</span></label>
-              <input type="date" class="form-control" id="formMula" required>
-            </div>
-            
-            <div class="col-md-6">
-              <label class="form-label fw-bold small text-muted">Tarikh Tamat <span class="text-danger">*</span></label>
-              <input type="date" class="form-control" id="formTamat" required>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold small text-muted">Unit <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="formUnit" list="datalistUnit" required placeholder="Tulis atau pilih unit...">
-              <datalist id="datalistUnit">
-                <!-- Dijana oleh JS -->
-              </datalist>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold small text-muted">Tempat <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="formTempat" required placeholder="Contoh: Bilik Mesyuarat Utama">
-            </div>
-
-            <div class="col-md-12">
-              <label class="form-label fw-bold small text-muted">PIC (Boleh pilih lebih dari satu) <span class="text-danger">*</span></label>
-              <div class="bg-white p-3 border rounded shadow-sm" id="containerCheckboxesPIC">
-                <!-- Checkboxes dijana oleh JS -->
-              </div>
-            </div>
-          </div>
-          
-          <div class="mt-4 text-end">
-            <button type="button" class="btn btn-light border px-4 rounded-pill me-2" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold" id="btnSimpanProgram">
-              Simpan Rekod
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="modalMesej" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-body p-4 text-center">
-        <div id="ikonMesej" class="mb-3"></div>
-        <h6 id="teksMesej" class="fw-bold mb-4"></h6>
-        <button type="button" class="btn btn-secondary w-100 rounded-pill" data-bs-dismiss="modal">Tutup</button>
-      </div>
-    </div>
-  </div>
-</div>
+<dialog id="dlg">
+  <div class="dh"><h2>Tambah program baharu</h2><button class="lnk" type="button" id="x">Tutup</button></div>
+  <form id="frm" class="f">
+    <label class="w">Nama program<input id="fProg" required placeholder="Contoh: Bengkel Pemantapan ICT"></label>
+    <label>Tarikh mula<input type="date" id="fMula" required></label>
+    <label>Tarikh tamat<input type="date" id="fTamat" required></label>
+    <label>Unit<input id="fU" list="dlU" required placeholder="Tulis atau pilih unit"><datalist id="dlU"></datalist></label>
+    <label>Tempat<input id="fT" required placeholder="Contoh: Bilik Mesyuarat Utama"></label>
+    <div class="w"><div style="font-size:.82rem;font-weight:600;margin-bottom:6px">PIC (boleh pilih lebih daripada satu)</div><div class="pk" id="pk"></div></div>
+    <div class="da"><button type="button" class="btn" id="cx">Batal</button><button class="btn p" id="sv">Simpan program</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
 
 <script>
-  let allData = [];
-  let firebaseDB = null;
-  let currentUser = null;
-  const DOMAIN_DIBENARKAN = "@moe-dl.edu.my";
-  const PREFIX_WAJIB = "ppd-y044";
+const DOMAIN="@moe-dl.edu.my",PREFIX="ppd-y044";
+const okEmail=e=>!!e&&e.toLowerCase().endsWith(DOMAIN)&&e.toLowerCase().startsWith(PREFIX);
+const PICS=["ABANG IZZAT BIN ABANG ABDUL RAHMAN","AHMAD AL-AFIQ BIN FADLI","CHRISTOPHER ANAK BARAT","IRWAN BIN TAMBI","ISWAZIAH BINTI MUSTAFA"];
+const LOW=["dan","di","ke","dari","untuk","bagi","yang","bin","binti","anak","dalam","pada","dengan"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]).getTime():NaN};
+const nm=s=>s.toLowerCase().replace(/[\p{L}']+/gu,w=>LOW.includes(w)?w:w[0].toUpperCase()+w.slice(1));
+const tc=s=>{s=(s||'').trim();if(s!==s.toUpperCase())return s;return s.replace(/[\p{L}']+/gu,w=>{const l=w.toLowerCase();return LOW.includes(l)?l:(w.length>=5?l[0].toUpperCase()+l.slice(1):w)})};
+const fd=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
+let all=[],db=null,user=null,period='akan',tt;
 
-  function emelDibenarkan(email) {
-    if (!email) return false;
-    const e = email.toLowerCase();
-    return e.endsWith(DOMAIN_DIBENARKAN) && e.startsWith(PREFIX_WAJIB);
-  }
+function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className=ok?'':'err';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)}
 
-  const senaraiTetapPIC = [
-    "ABANG IZZAT BIN ABANG ABDUL RAHMAN",
-    "AHMAD AL-AFIQ BIN FADLI",
-    "CHRISTOPHER ANAK BARAT",
-    "IRWAN BIN TAMBI",
-    "ISWAZIAH BINTI MUSTAFA"
-  ];
-
-  async function initApp() {
-    const statLabel = document.getElementById('statLabel');
-    const loader = document.getElementById('loader');
-    
-    loader.style.display = 'block';
-    statLabel.innerText = "Memulakan sambungan ke Firebase...";
-
-    try {
-      if (!window.firebase) {
-        throw new Error("Sistem CDN Firebase tidak dapat dimuatkan. Sila periksa capaian internet anda.");
-      }
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyCvs8PD_8Y-JKt2CK_Oxeixy7HuduSpeTQ",
-        authDomain: "takwimspbm.firebaseapp.com",
-        databaseURL: "https://takwimspbm-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "takwimspbm",
-        storageBucket: "takwimspbm.firebasestorage.app",
-        messagingSenderId: "340054026563",
-        appId: "1:340054026563:web:b82ad2429ee748ba37e7f6"
-      };
-
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      firebaseDB = firebase.database();
-      initAuth();
-
-      statLabel.innerText = "Menarik maklumat program...";
-      const snapshot = await firebaseDB.ref('takwim_spbm').once('value');
-      const snapshotVal = snapshot.val();
-
-      let rawData = [];
-      if (snapshotVal) {
-        rawData = Object.keys(snapshotVal).map(key => ({ ...snapshotVal[key], _key: key }));
-      }
-
-      processIncomingData(rawData);
-      janaCheckboxesPIC(); // Siapkan borang PIC
-
-    } catch (error) {
-      console.error(error);
-      statLabel.innerHTML = `<span class="text-danger fw-bold">RALAT: ${error.message}</span>`;
-      document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" class="text-center py-5 text-danger fw-bold">Gagal berhubung dengan Firebase.</td></tr>`;
-      document.getElementById('mobileCardContainer').innerHTML = `<div class="text-center py-5 text-danger fw-bold">Gagal berhubung dengan Firebase.</div>`;
-    } finally {
-      loader.style.display = 'none';
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', initApp);
-
-  function processIncomingData(data) {
-    allData = data.map(item => {
-      const dateString = item.tarikh_mula || '';
-      const dateEndString = item.tarikh_tamat || '';
-      
-      let d = new Date(dateString);
-      let timeValue = 0, tarikhMulaFormatted = "-", tarikhTamatFormatted = "-";
-      
-      if (!isNaN(d.getTime())) {
-         timeValue = d.getTime();
-         tarikhMulaFormatted = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-      }
-
-      let dEnd = new Date(dateEndString);
-      if (!isNaN(dEnd.getTime())) {
-         tarikhTamatFormatted = `${String(dEnd.getDate()).padStart(2,'0')}/${String(dEnd.getMonth()+1).padStart(2,'0')}/${dEnd.getFullYear()}`;
-      }
-
-      const cleanPic = (item.pic || "").trim().replace(/\s+/g, ' ');
-
-      return { 
-        program: item.program || "",
-        unit: (item.unit || "").trim(),
-        tempat: item.tempat || "",
-        tarikhMulaAsal: dateString,
-        tarikhMula: tarikhMulaFormatted,
-        tarikhTamat: tarikhTamatFormatted,
-        pic: cleanPic, 
-        _time: timeValue, 
-        _month: d.getMonth(), 
-        _year: d.getFullYear() 
-      };
-    });
-    
-    initDropdowns();
-    filterData(); 
-  }
-
-  function initDropdowns() {
-    const units = [...new Set(allData.map(i => i.unit.trim().toUpperCase()))].filter(Boolean).sort();
-    
-    // Tapisan Unit
-    const unitSelect = document.getElementById('filterUnit');
-    unitSelect.innerHTML = '<option value="">-- Semua Unit --</option>';
-    
-    // Datalist Borang
-    const datalistUnit = document.getElementById('datalistUnit');
-    datalistUnit.innerHTML = '';
-
-    units.forEach(u => {
-      const displayUnit = u.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
-      unitSelect.add(new Option(displayUnit, u.toLowerCase()));
-      
-      let option = document.createElement('option');
-      option.value = displayUnit;
-      datalistUnit.appendChild(option);
-    });
-
-    const picSelect = document.getElementById('filterPic');
-    picSelect.innerHTML = '<option value="">-- Semua PIC --</option>';
-    senaraiTetapPIC.forEach(pic => {
-      const displayPic = pic.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
-      picSelect.add(new Option(displayPic, pic.toLowerCase()));
-    });
-  }
-
-  function handleTimeOptionChange() {
-    const timeOpt = document.getElementById('dateRangeOption').value;
-    document.getElementById('specificMonthGroup').classList.add('d-none');
-    document.getElementById('customRangeGroup').classList.add('d-none');
-    
-    if (timeOpt === 'specificMonth') {
-      document.getElementById('specificMonthGroup').classList.remove('d-none');
-    } else if (timeOpt === 'custom') {
-      document.getElementById('customRangeGroup').classList.remove('d-none');
-    }
-    filterData();
-  }
-
-  function resetFilters() {
-    document.getElementById('searchBox').value = '';
-    document.getElementById('filterUnit').value = '';
-    document.getElementById('filterPic').value = '';
-    document.getElementById('dateRangeOption').value = 'thisWeek'; 
-    handleTimeOptionChange();
-  }
-
-  function filterData() {
-    const searchQuery = document.getElementById('searchBox').value.toLowerCase();
-    const filterUnit = document.getElementById('filterUnit').value;
-    const filterPic = document.getElementById('filterPic').value; 
-    const timeOpt = document.getElementById('dateRangeOption').value;
-    
-    const currentDate = new Date();
-    currentDate.setHours(0,0,0,0);
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
-
-    const filtered = allData.filter(item => {
-      const matchSearch = !searchQuery || 
-                          item.program.toLowerCase().includes(searchQuery) || 
-                          item.tempat.toLowerCase().includes(searchQuery);
-
-      const matchUnit = !filterUnit || item.unit.toLowerCase() === filterUnit;
-      const matchPic = !filterPic || item.pic.toLowerCase().includes(filterPic);
-      
-      let matchDate = true;
-      
-      if (timeOpt === 'thisWeek') {
-        const dayOfWeek = currentDate.getDay(); 
-        const startOfWeek = new Date(currentYear, currentMonth, currentDate.getDate() - dayOfWeek).getTime();
-        const endOfWeek = new Date(currentYear, currentMonth, currentDate.getDate() - dayOfWeek + 6, 23, 59, 59, 999).getTime();
-        matchDate = (item._time >= startOfWeek && item._time <= endOfWeek);
-      } else if (timeOpt === 'thisMonth') {
-        matchDate = (item._month === currentMonth && item._year === currentYear);
-      } else if (timeOpt === 'nextMonth') {
-        let nextMonth = currentMonth + 1;
-        let checkYear = currentYear;
-        if (nextMonth > 11) { nextMonth = 0; checkYear++; }
-        matchDate = (item._month === nextMonth && item._year === checkYear);
-      } else if (timeOpt === 'specificMonth') {
-        const selectedMonth = parseInt(document.getElementById('selectedMonth').value);
-        matchDate = (item._month === selectedMonth);
-      } else if (timeOpt === 'custom') {
-        const startInput = document.getElementById('startDate').value;
-        const endInput = document.getElementById('endDate').value;
-        const sTime = new Date(startInput).setHours(0,0,0,0);
-        const eTime = new Date(endInput).setHours(23,59,59,999);
-        if (!isNaN(sTime) && !isNaN(eTime)) {
-            matchDate = (item._time >= sTime && item._time <= eTime);
-        }
-      }
-      
-      return matchSearch && matchUnit && matchPic && matchDate;
-    });
-    
-    renderTable(filtered);
-  }
-
-  function renderTable(data) {
-    const tbody = document.getElementById('tableBody');
-    const mobileContainer = document.getElementById('mobileCardContainer');
-    
-    document.getElementById('statLabel').innerHTML = `JUMLAH REKOD: <span class="text-danger fw-bold fs-6">${data.length}</span>`;
-    
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const dayOfWeek = now.getDay();
-    const satDate = new Date(now);
-    satDate.setDate(now.getDate() - dayOfWeek + 6);
-    const endOfWeek = new Date(satDate.getFullYear(), satDate.getMonth(), satDate.getDate(), 23, 59, 59, 999).getTime();
-    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
-
-    data.forEach(item => {
-      const t = item._time;
-      if (t < today) {
-        item._cat = 4; item._color = 'danger'; item._label = 'LEPAS'; 
-      } else if (t === today) {
-        item._cat = 0; item._color = 'success'; item._label = 'HARI INI'; 
-      } else if (t > today && t <= endOfWeek) {
-        item._cat = 1; item._color = 'success'; item._label = 'MINGGU INI'; 
-      } else if (t > endOfWeek && t <= endOfMonth) {
-        item._cat = 2; item._color = 'warning'; item._label = 'BULAN INI'; 
-      } else {
-        item._cat = 3; item._color = 'warning'; item._label = 'SELEPAS'; 
-      }
-    });
-
-    data.sort((a, b) => {
-      if (a._cat !== b._cat) return a._cat - b._cat; 
-      return a._time - b._time;
-    });
-
-    const groupedData = data.reduce((acc, item) => {
-      (acc[item.tarikhMula] = acc[item.tarikhMula] || []).push(item);
-      return acc;
-    }, {});
-
-    const sortedDates = [...new Set(data.map(item => item.tarikhMula))];
-
-    let htmlDesktop = '';
-    let htmlMobile = '';
-    
-    const emptyStateHTML = `
-      <div class="py-5 text-muted text-center fw-medium w-100">
-        <svg width="40" height="40" class="mb-3 text-secondary opacity-50" fill="currentColor" viewBox="0 0 16 16"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/><path d="M4 4h8v2H4V4zm0 3h8v2H4V7zm0 3h8v2H4v-2z"/></svg>
-        <br>Tiada program dijumpai.
-      </div>`;
-
-    if (sortedDates.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6">${emptyStateHTML}</td></tr>`;
-        mobileContainer.innerHTML = emptyStateHTML;
-        return;
-    }
-
-    sortedDates.forEach(date => {
-      const items = groupedData[date];
-      const colorClass = items[0]._color; 
-      const label = items[0]._label;
-      const textColorClass = colorClass === 'warning' ? 'text-dark' : `text-${colorClass}`;
-      
-      const dateParts = date.split('/');
-      let displayDay = dateParts[0] || "-";
-      let displayMonthYear = (dateParts[1] && dateParts[2]) ? `${dateParts[1]}/${dateParts[2]}` : "-";
-
-      // --- LOGIK UNTUK DESKTOP TABLE ---
-      let programHTML = '', unitHTML = '', picHTML = '', tamatHTML = '', tempatHTML = '';
-      
-      // --- LOGIK UNTUK MOBILE CARDS ---
-      htmlMobile += `
-      <div class="mobile-date-header border-${colorClass}">
-        <span class="${textColorClass}">${date}</span>
-        <span class="badge bg-${colorClass} ${colorClass==='warning'?'text-dark':'text-white'} shadow-sm">${label}</span>
-      </div>`;
-
-      items.forEach(i => {
-        let cBorder = i._color;
-        
-        // Membina isi jadual Desktop
-        programHTML += `<div class="inner-card border-start border-5 border-${cBorder}"><div class="program-badge m-0 bg-${cBorder} ${cBorder==='warning'?'text-dark':'text-white'}">${i.program}</div></div>`;
-        unitHTML += `<div class="inner-card text-muted fw-medium">${i.unit}</div>`;
-        
-        const picArray = i.pic.split(',');
-        let picList = '<ul class="pic-list m-0 p-0" style="list-style-type:none;">';
-        picArray.forEach(p => { if (p.trim()) picList += `<li>- ${p.trim()}</li>`; });
-        picList += '</ul>';
-
-        picHTML += `<div class="inner-card pic-card td-pic">${picList}</div>`;
-        tamatHTML += `<div class="inner-card fw-medium">${i.tarikhTamat}</div>`;
-        tempatHTML += `<div class="inner-card"><strong>${i.tempat}</strong></div>`;
-
-        // Membina isi Kad Mobile
-        htmlMobile += `
-        <div class="mobile-program-card border-start border-5 border-${cBorder}">
-          <h5 class="fw-bold mb-3 text-dark">${i.program}</h5>
-          
-          <div class="row">
-            <div class="col-6">
-              <div class="mobile-field-label">Unit</div>
-              <div class="mobile-field-value">${i.unit}</div>
-            </div>
-            <div class="col-6">
-              <div class="mobile-field-label">Tamat</div>
-              <div class="mobile-field-value">${i.tarikhTamat}</div>
-            </div>
-            <div class="col-12">
-              <div class="mobile-field-label">PIC</div>
-              <div class="mobile-field-value">${picList}</div>
-            </div>
-            <div class="col-12">
-              <div class="mobile-field-label">Tempat</div>
-              <div class="mobile-field-value text-primary">${i.tempat}</div>
-            </div>
-          </div>
-        </div>`;
-      });
-
-      htmlDesktop += `<tr>
-        <td class="shadow-sm bg-white rounded-3 m-2 d-table-cell align-middle text-center border-start border-5 border-${colorClass}" style="width: 130px;">
-          <div class="fs-4 ${textColorClass} fw-bolder">${displayDay}</div>
-          <div class="small text-muted fw-bold mb-1">${displayMonthYear}</div>
-          <span class="badge bg-${colorClass} ${colorClass==='warning'?'text-dark':'text-white'} shadow-sm rounded-pill" style="font-size:0.65rem; padding: 5px 8px;">${label}</span>
-        </td>
-        <td>${programHTML}</td>
-        <td>${unitHTML}</td>
-        <td>${picHTML}</td>
-        <td>${tamatHTML}</td>
-        <td>${tempatHTML}</td>
-      </tr>`;
-    });
-    
-    tbody.innerHTML = htmlDesktop;
-    mobileContainer.innerHTML = htmlMobile;
-  }
-
-  let modalTambah, modalMesej;
-
-  document.addEventListener('DOMContentLoaded', () => {
-    modalTambah = new bootstrap.Modal(document.getElementById('modalTambahProgram'));
-    modalMesej = new bootstrap.Modal(document.getElementById('modalMesej'));
+function initAuth(){
+  firebase.auth().onAuthStateChanged(u=>{
+    if(u&&!okEmail(u.email)){firebase.auth().signOut();user=null;toast('Akses ditolak. Hanya emel rasmi PPD ('+PREFIX+'... '+DOMAIN+') dibenarkan.',false)}
+    else user=u||null;
+    $('auth').innerHTML=user?`<span class="who" title="${esc(user.email)}">${esc(user.email)}</span><button class="lnk" id="out">Log keluar</button>`:'';
+    if(user)$('out').onclick=()=>firebase.auth().signOut();
   });
+}
 
-  function initAuth() {
-    firebase.auth().onAuthStateChanged(user => {
-      if (user) {
-        if (!emelDibenarkan(user.email)) {
-          // Emel bukan dari domain/format dibenarkan - log keluar automatik
-          firebase.auth().signOut();
-          currentUser = null;
-          paparMesej(false, `Akses ditolak. Hanya emel rasmi PPD (bermula "${PREFIX_WAJIB}" dan domain ${DOMAIN_DIBENARKAN}) dibenarkan.`);
-          kemaskiniStatusAuth();
-          return;
-        }
-        currentUser = user;
-      } else {
-        currentUser = null;
-      }
-      kemaskiniStatusAuth();
+async function load(){
+  $('list').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try{
+    if(!db)throw new Error("Firebase tidak dapat dimuatkan. Semak sambungan internet anda.");
+    const v=(await db.ref('takwim_spbm').once('value')).val()||{};
+    all=Object.entries(v).map(([k,r])=>{
+      const s=parseD(r.tarikh_mula),e=parseD(r.tarikh_tamat),ok=!isNaN(s);
+      return{key:k,program:r.program||'',unit:(r.unit||'').trim().toUpperCase(),tempat:r.tempat||'',
+        pic:(r.pic||'').split(',').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean),
+        _ok:ok,_s:ok?s:8e15,_e:ok?(isNaN(e)?s:e):8e15};
     });
+    fillFilters();render();
+    const n=new Date();$('upd').textContent='Dikemas kini '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  }catch(err){
+    console.error(err);
+    $('list').innerHTML=`<div class="empty"><b>Data tidak dapat dimuatkan</b>${esc(err.message)}<br><br><button class="btn" onclick="load()">Cuba lagi</button></div>`;
   }
+}
 
-  function kemaskiniStatusAuth() {
-    const el = document.getElementById('authStatus');
-    if (currentUser) {
-      el.innerHTML = `Log masuk sebagai <strong>${currentUser.email}</strong> &middot; <a href="#" onclick="logKeluarGoogle(event)" class="text-white text-decoration-underline">Log Keluar</a>`;
-    } else {
-      el.innerHTML = '';
-    }
+function fillFilters(){
+  const u=$('fUnit'),cu=u.value,p=$('fPic'),cp=p.value;
+  const units=[...new Set(all.map(r=>r.unit))].filter(Boolean).sort();
+  u.innerHTML='<option value="">Semua unit</option>'+units.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  u.value=cu;
+  p.innerHTML='<option value="">Semua PIC</option>'+PICS.map(x=>`<option value="${esc(x)}">${esc(nm(x))}</option>`).join('');
+  p.value=cp;
+  $('dlU').innerHTML=units.map(x=>`<option value="${esc(x)}">`).join('');
+}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(),u=$('fUnit').value,p=$('fPic').value,d1=$('d1').value,d2=$('d2').value,custom=!!(d1||d2);
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),W=n.getDay();
+  const T=new Date(y,m,d).getTime(),ws=new Date(y,m,d-W).getTime(),we=new Date(y,m,d-W+6).getTime(),me=new Date(y,m+1,0).getTime();
+  const R={akan:[T,1/0],minggu:[ws,we],bulan:[new Date(y,m,1).getTime(),me],depan:[new Date(y,m+1,1).getTime(),new Date(y,m+2,0).getTime()]};
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.p===period)));
+
+  const rows=all.filter(r=>{
+    if(q&&!(r.program+' '+r.tempat).toLowerCase().includes(q))return false;
+    if(u&&r.unit!==u)return false;
+    if(p&&!r.pic.some(x=>x.toUpperCase().includes(p)))return false;
+    if(custom){const a=d1?parseD(d1):-1/0,b=d2?parseD(d2):1/0;return r._ok&&r._s<=b&&r._e>=a}
+    if(period==='semua')return true;
+    if(period==='lepas')return r._ok&&r._e<T;
+    const[a,b]=R[period];return r._ok&&r._s<=b&&r._e>=a;
+  });
+  const desc=period==='lepas'&&!custom;
+  rows.sort((a,b)=>(desc?b._s-a._s:a._s-b._s)||a.program.localeCompare(b.program));
+  const groups=[];
+  rows.forEach(r=>{let g=groups[groups.length-1];if(!g||g.s!==r._s){g={s:r._s,rows:[]};groups.push(g)}g.rows.push(r)});
+
+  $('cnt').innerHTML=`<b>${rows.length}</b> program`;
+  if(!rows.length){
+    $('list').innerHTML=`<div class="empty"><b>Tiada program dijumpai</b>Cuba tukar tempoh atau set semula tapisan.</div>`;return;
   }
-
-  async function mulakanTambahProgram() {
-    if (currentUser) {
-      modalTambah.show();
-      return;
-    }
-    try {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({ hd: 'moe-dl.edu.my' }); // Cadangkan akaun domain moe-dl.edu.my sahaja
-      const result = await firebase.auth().signInWithPopup(provider);
-      if (result.user && emelDibenarkan(result.user.email)) {
-        modalTambah.show();
-      }
-    } catch (error) {
-      console.error(error);
-      if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
-        paparMesej(false, `Log masuk gagal: ${error.message}`);
-      }
-    }
-  }
-
-  function logKeluarGoogle(event) {
-    if (event) event.preventDefault();
-    firebase.auth().signOut();
-  }
-
-  function janaCheckboxesPIC() {
-    const container = document.getElementById('containerCheckboxesPIC');
-    let html = '';
-    senaraiTetapPIC.forEach((pic, index) => {
-      const displayPic = pic.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
-      html += `
-        <div class="form-check mb-2">
-          <input class="form-check-input input-pic-checkbox" type="checkbox" value="${pic}" id="picCheck${index}">
-          <label class="form-check-label fw-medium" for="picCheck${index}">
-            ${displayPic}
-          </label>
-        </div>
-      `;
+  const stat=(s,e)=>s>4e15?['Tarikh belum ditetapkan','']:e<T?['Lepas','x']:s>T?(s<=we?['Minggu ini','b']:s<=me?['Bulan ini','']:['Akan datang','']):(s===T?['Hari ini','g']:['Sedang berlangsung','g']);
+  let h='<div class="cols"><div>Program</div><div>Unit</div><div>PIC</div><div>Tempat</div></div>';
+  groups.forEach(g=>{
+    const e=Math.max(...g.rows.map(r=>r._e)),[lb,cl]=stat(g.s,e);
+    const dt=g.s>4e15?'Tarikh belum ditetapkan':new Date(g.s).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    h+=`<div class="day"><span>${esc(dt)}</span><span class="pill ${cl}">${lb}</span></div><div class="${cl==='x'?'past':''}">`;
+    g.rows.forEach(r=>{
+      h+=`<div class="row">
+        <div class="pgc"><div class="pg">${esc(tc(r.program))}</div>${r._ok&&r._e>r._s?`<div class="sub">Hingga ${fd(r._e)}</div>`:''}</div>
+        <div data-l="Unit">${r.unit?`<span class="tag">${esc(r.unit)}</span>`:'-'}</div>
+        <div data-l="PIC"><div class="pics">${r.pic.length?r.pic.map(x=>`<span>${esc(nm(x))}</span>`).join(''):'-'}</div></div>
+        <div data-l="Tempat">${esc(tc(r.tempat))||'-'}</div></div>`;
     });
-    container.innerHTML = html;
+    h+='</div>';
+  });
+  $('list').innerHTML=h;
+}
+
+async function openAdd(){
+  if(!user){
+    try{
+      const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({hd:'moe-dl.edu.my'});
+      const r=await firebase.auth().signInWithPopup(pr);
+      if(!(r.user&&okEmail(r.user.email)))return;
+    }catch(e){if(!/popup-closed|cancelled/.test(e.code||''))toast('Log masuk gagal: '+e.message,false);return}
   }
+  $('dlg').showModal();
+}
 
-  function paparMesej(berjaya, teks) {
-    const ikon = document.getElementById('ikonMesej');
-    const teksMesej = document.getElementById('teksMesej');
-    
-    if (berjaya) {
-      ikon.innerHTML = `<svg width="48" height="48" class="text-success" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>`;
-      teksMesej.className = "fw-bold mb-4 text-success";
-    } else {
-      ikon.innerHTML = `<svg width="48" height="48" class="text-danger" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/></svg>`;
-      teksMesej.className = "fw-bold mb-4 text-danger";
-    }
-    
-    teksMesej.innerText = teks;
-    modalMesej.show();
-  }
+async function save(ev){
+  ev.preventDefault();
+  const mula=$('fMula').value,tamat=$('fTamat').value;
+  const pic=[...document.querySelectorAll('#pk input:checked')].map(c=>c.value);
+  if(tamat<mula)return toast('Tarikh tamat tidak boleh lebih awal daripada tarikh mula.',false);
+  if(!pic.length)return toast('Sila pilih sekurang-kurangnya satu PIC.',false);
+  const b=$('sv'),t=b.textContent;b.disabled=true;b.textContent='Menyimpan...';
+  try{
+    if(!db)throw new Error("Pangkalan data tidak bersedia.");
+    await db.ref('takwim_spbm').push().set({program:$('fProg').value.trim(),tarikh_mula:mula,tarikh_tamat:tamat,unit:$('fU').value.trim(),pic:pic.join(', '),tempat:$('fT').value.trim()});
+    $('dlg').close();$('frm').reset();toast('Program berjaya ditambah.');load();
+  }catch(e){console.error(e);toast('Gagal menyimpan: '+e.message,false)}
+  finally{b.disabled=false;b.textContent=t}
+}
 
-  async function hantarDataKeFirebase(event) {
-    event.preventDefault();
-    
-    // Kumpul data dari borang
-    const program = document.getElementById('formProgram').value;
-    const mula = document.getElementById('formMula').value;
-    const tamat = document.getElementById('formTamat').value;
-    const unit = document.getElementById('formUnit').value;
-    const tempat = document.getElementById('formTempat').value;
-    
-    // Kumpul checkbox PIC yang ditanda
-    const picCheckboxes = document.querySelectorAll('.input-pic-checkbox:checked');
-    let picArray = [];
-    picCheckboxes.forEach(cb => picArray.push(cb.value));
-    
-    if (picArray.length === 0) {
-      paparMesej(false, "Sila pilih sekurang-kurangnya satu PIC.");
-      return;
-    }
-    
-    const picGabungan = picArray.join(', ');
-    
-    // Tukar butang ke mod 'Loading'
-    const btnSimpan = document.getElementById('btnSimpanProgram');
-    const asalTeks = btnSimpan.innerHTML;
-    btnSimpan.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Menyimpan...`;
-    btnSimpan.disabled = true;
-
-    try {
-      if (!firebaseDB) throw new Error("Pangkalan data tidak bersedia.");
-
-      // push() akan jana key unik secara automatik dalam Realtime Database
-      const rujukanBaru = firebaseDB.ref('takwim_spbm').push();
-
-      await rujukanBaru.set({
-        program: program,
-        tarikh_mula: mula,
-        tarikh_tamat: tamat,
-        unit: unit,
-        pic: picGabungan,
-        tempat: tempat
-      });
-
-      modalTambah.hide();
-      document.getElementById('formTambahProgram').reset(); // Kosongkan borang
-      
-      paparMesej(true, "Rekod program berjaya ditambah!");
-      
-      // Muat semula data untuk kemas kini jadual
-      initApp(); 
-
-    } catch (error) {
-      console.error(error);
-      paparMesej(false, `Gagal menyimpan data: ${error.message}`);
-    } finally {
-      btnSimpan.innerHTML = asalTeks;
-      btnSimpan.disabled = false;
-    }
-  }
+function init(){
+  $('pk').innerHTML=PICS.map((x,i)=>`<label><input type="checkbox" value="${esc(x)}" id="pc${i}">${esc(nm(x))}</label>`).join('');
+  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{period=b.dataset.p;$('d1').value='';$('d2').value='';render()});
+  ['q','fUnit','fPic','d1','d2'].forEach(i=>$(i).addEventListener(i==='q'?'input':'change',render));
+  $('rst').onclick=()=>{$('q').value='';$('fUnit').value='';$('fPic').value='';$('d1').value='';$('d2').value='';period='akan';render()};
+  $('ref').onclick=load;$('add').onclick=openAdd;$('frm').onsubmit=save;
+  $('x').onclick=$('cx').onclick=()=>$('dlg').close();
+  $('fMula').onchange=()=>{const t=$('fTamat');t.min=$('fMula').value;if(!t.value||t.value<t.min)t.value=t.min};
+  try{
+    if(!window.firebase)throw 0;
+    if(!firebase.apps.length)firebase.initializeApp({
+      apiKey:"AIzaSyCvs8PD_8Y-JKt2CK_Oxeixy7HuduSpeTQ",authDomain:"takwimspbm.firebaseapp.com",
+      databaseURL:"https://takwimspbm-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"takwimspbm",
+      storageBucket:"takwimspbm.firebasestorage.app",messagingSenderId:"340054026563",appId:"1:340054026563:web:b82ad2429ee748ba37e7f6"});
+    db=firebase.database();initAuth();
+  }catch(e){db=null}
+  load();
+}
+document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
 </html>
