@@ -33,7 +33,8 @@ main{max-width:1120px;margin:auto;padding:20px 20px 60px}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .flt{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr 1fr;gap:10px}
 .flt label{display:grid;gap:3px;font-size:.78rem;color:var(--mute);font-weight:500}
-.flt input,.flt select,.f input{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
+.flt input,.flt select,.f input:not([type=checkbox]){width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
+.pk input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--b);flex:none}
 .meta{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.85rem;color:var(--mute);gap:10px;flex-wrap:wrap}
 .meta b{color:var(--ink)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
