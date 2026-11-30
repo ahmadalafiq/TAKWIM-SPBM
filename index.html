@@ -65,6 +65,54 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .da{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;font-size:.9rem;z-index:50;max-width:92vw;display:none}
 #toast.err{background:var(--red-d)}
+.vt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.vw button{border:0;background:none;padding:7px 16px;font-weight:600;font-size:.88rem;cursor:pointer;color:var(--mute)}
+.vw button+button{border-left:1px solid var(--line)}
+.vw button[aria-pressed=true]{background:var(--red);color:#fff}
+body.cal .seg,body.cal .flt .dr{display:none}
+body.cal .flt{grid-template-columns:2fr 1fr 1.3fr}
+.calw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font-size:1.05rem;flex:1}
+.nv{border:1px solid var(--line);background:var(--card);border-radius:8px;min-width:36px;height:36px;padding:0 10px;cursor:pointer;font-weight:600}
+.nv:hover{background:var(--nb)}
+.wd,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wd div{padding:7px 8px;font-size:.75rem;font-weight:600;color:var(--mute);background:#fafafb;border-bottom:1px solid var(--line)}
+.wd div:first-child{color:var(--red)}
+.cd{min-height:108px;border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;padding:4px 5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;border-top:0;border-left:0;text-align:left;font:inherit;color:inherit;min-width:0}
+.cd:nth-child(7n){border-right:0}
+.cd:hover{background:#fcf6f6}
+.cd.o{background:#fafafb;color:#a0a6b1}
+.cd.o .ev{opacity:.6}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--red)}
+.dn{font-size:.8rem;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;flex:none}
+.cd.sun .dn{color:var(--red)}
+.cd.td .dn{background:var(--red);color:#fff}
+.ev{display:block;font-size:.72rem;line-height:1.3;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bb);color:var(--b);border-left:3px solid var(--b)}
+.ev.c1{background:var(--gb);color:var(--g);border-color:var(--g)}
+.ev.c2{background:#fdecea;color:var(--red-d);border-color:var(--red)}
+.ev.c3{background:#fff4e0;color:#8a5300;border-color:#d98b00}
+.ev.c4{background:#f1eafb;color:#5b2d91;border-color:#7c4dbd}
+.ev.c5{background:var(--nb);color:var(--n);border-color:var(--n)}
+.more{font-size:.72rem;color:var(--mute);font-weight:600;padding:0 4px}
+.dots{display:none;gap:3px;flex-wrap:wrap;padding:0 2px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--b)}
+.ag{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:sticky;top:84px}
+.agh{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.agh h3{margin:0;font-size:.98rem}
+.agh .lnk{white-space:nowrap}
+.agb{max-height:calc(100vh - 170px);overflow:auto}
+.it{padding:12px 16px;border-left:4px solid var(--b);display:grid;gap:5px}
+.it+.it{border-top:1px solid #eef0f3}
+.it.c1{border-left-color:var(--g)}.it.c2{border-left-color:var(--red)}.it.c3{border-left-color:#d98b00}.it.c4{border-left-color:#7c4dbd}.it.c5{border-left-color:var(--n)}
+.it .dt{font-size:.78rem;color:var(--mute);font-weight:600}
+.it .tp{font-size:.83rem;color:var(--n)}
+.agd{padding:8px 16px;background:#f7f8fa;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.8rem;font-weight:600}
+.agb>.agd:first-child{border-top:0}
+@media(max-width:960px){.calw{grid-template-columns:1fr}.ag{position:static}.agb{max-height:none}}
+@media(max-width:640px){.cd{min-height:58px;align-items:center;padding:4px 2px}.cd .ev,.cd .more{display:none}.dots{display:flex;justify-content:center}.wd div{text-align:center;padding:6px 2px}body.cal .flt{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.flt{grid-template-columns:1fr 1fr}.flt label:first-child{grid-column:1/-1}}
 @media(max-width:760px){
  .cols{display:none}.row{grid-template-columns:1fr;gap:8px;padding:14px 16px}
@@ -84,6 +132,9 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 
 <main>
   <section class="tools" aria-label="Tapisan">
+    <div class="vt">
+      <div class="vw" role="group" aria-label="Paparan"><button data-v="senarai">Senarai</button><button data-v="kalendar">Kalendar</button></div>
+    </div>
     <div class="seg" id="seg">
       <button data-p="akan">Akan datang</button><button data-p="minggu">Minggu ini</button><button data-p="bulan">Bulan ini</button><button data-p="depan">Bulan depan</button><button data-p="lepas">Telah lepas</button><button data-p="semua">Semua</button>
     </div>
@@ -91,8 +142,8 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
       <label>Cari program atau tempat<input id="q" type="search" placeholder="Taip untuk mencari"></label>
       <label>Unit<select id="fUnit"></select></label>
       <label>PIC<select id="fPic"></select></label>
-      <label>Dari tarikh<input id="d1" type="date"></label>
-      <label>Hingga tarikh<input id="d2" type="date"></label>
+      <label class="dr">Dari tarikh<input id="d1" type="date"></label>
+      <label class="dr">Hingga tarikh<input id="d2" type="date"></label>
     </div>
   </section>
 
@@ -102,6 +153,23 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
   </div>
 
   <div class="list" id="list" aria-live="polite"></div>
+
+  <div class="calw" id="calw" hidden>
+    <section class="cal" aria-label="Kalendar bulanan">
+      <div class="ch">
+        <h2 id="calT"></h2>
+        <button class="nv" id="cPrev" aria-label="Bulan sebelumnya">&#8249;</button>
+        <button class="nv" id="cToday">Hari ini</button>
+        <button class="nv" id="cNext" aria-label="Bulan seterusnya">&#8250;</button>
+      </div>
+      <div class="wd"><div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div></div>
+      <div class="gr" id="grid"></div>
+    </section>
+    <aside class="ag" aria-live="polite">
+      <div class="agh"><h3 id="agT"></h3><button class="lnk" id="agAll" hidden>Tunjuk sebulan</button></div>
+      <div class="agb" id="agB"></div>
+    </aside>
+  </div>
 </main>
 
 <dialog id="dlg">
@@ -130,6 +198,15 @@ const nm=s=>s.toLowerCase().replace(/[\p{L}']+/gu,w=>LOW.includes(w)?w:w[0].toUp
 const tc=s=>{s=(s||'').trim();if(s!==s.toUpperCase())return s;return s.replace(/[\p{L}']+/gu,w=>{const l=w.toLowerCase();return LOW.includes(l)?l:(w.length>=5?l[0].toUpperCase()+l.slice(1):w)})};
 const fd=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
 let all=[],db=null,user=null,period='akan',tt;
+let view='senarai',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
+try{if(localStorage.getItem('takwim_view')==='kalendar')view='kalendar'}catch(e){}
+const DAY=864e5,BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const ymd=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const ucol={};const col=u=>{if(!(u in ucol))ucol[u]='c'+(Object.keys(ucol).length%6);return ucol[u]};
+const base=r=>{const q=$('q').value.trim().toLowerCase(),u=$('fUnit').value,p=$('fPic').value;
+  if(q&&!(r.program+' '+r.tempat).toLowerCase().includes(q))return false;
+  if(u&&r.unit!==u)return false;
+  if(p&&!r.pic.some(x=>x.toUpperCase().includes(p)))return false;return true};
 
 function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className=ok?'':'err';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)}
 
@@ -157,7 +234,8 @@ async function load(){
     const n=new Date();$('upd').textContent='Dikemas kini '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   }catch(err){
     console.error(err);
-    $('list').innerHTML=`<div class="empty"><b>Data tidak dapat dimuatkan</b>${esc(err.message)}<br><br><button class="btn" onclick="load()">Cuba lagi</button></div>`;
+    const eh=`<div class="empty"><b>Data tidak dapat dimuatkan</b>${esc(err.message)}<br><br><button class="btn" onclick="load()">Cuba lagi</button></div>`;
+    $('list').innerHTML=eh;$('agB').innerHTML=eh;
   }
 }
 
@@ -171,7 +249,58 @@ function fillFilters(){
   $('dlU').innerHTML=units.map(x=>`<option value="${esc(x)}">`).join('');
 }
 
+function setView(v){
+  view=v;try{localStorage.setItem('takwim_view',v)}catch(e){}
+  document.body.classList.toggle('cal',v==='kalendar');
+  document.querySelectorAll('.vw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  $('list').hidden=v==='kalendar';$('calw').hidden=v!=='kalendar';
+  render();
+}
+
+function renderCal(){
+  const T=ymd(Date.now()),first=new Date(cy,cm,1),last=new Date(cy,cm+1,0).getTime();
+  const start=new Date(cy,cm,1-first.getDay()).getTime();
+  const weeks=Math.ceil((first.getDay()+new Date(cy,cm+1,0).getDate())/7);
+  const rows=all.filter(r=>r._ok&&base(r)).sort((a,b)=>a._s-b._s||a.program.localeCompare(b.program));
+  const on=t=>rows.filter(r=>r._s<=t&&r._e>=t);
+  $('calT').textContent=BLN[cm]+' '+cy;
+  let h='';
+  for(let i=0;i<weeks*7;i++){
+    const dt=new Date(start+i*DAY),t=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()).getTime();
+    const ev=on(t),o=dt.getMonth()!==cm,cls=['cd',o?'o':'',t===T?'td':'',t===sel?'sel':'',dt.getDay()===0?'sun':''].filter(Boolean).join(' ');
+    const lbl=dt.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'})+', '+(ev.length?ev.length+' aktiviti':'tiada aktiviti');
+    h+=`<button class="${cls}" data-t="${t}" aria-label="${esc(lbl)}"><span class="dn">${dt.getDate()}</span>`+
+      ev.slice(0,3).map(r=>`<span class="ev ${col(r.unit)}" title="${esc(tc(r.program))}">${esc(tc(r.program))}</span>`).join('')+
+      (ev.length>3?`<span class="more">+${ev.length-3} lagi</span>`:'')+
+      (ev.length?`<span class="dots">${ev.slice(0,4).map(()=>'<i></i>').join('')}</span>`:'')+`</button>`;
+  }
+  $('grid').innerHTML=h;
+  $('grid').querySelectorAll('.cd').forEach(b=>b.onclick=()=>{
+    const t=+b.dataset.t,d=new Date(t);
+    if(d.getMonth()!==cm||d.getFullYear()!==cy){cy=d.getFullYear();cm=d.getMonth()}
+    sel=sel===t?null:t;renderCal();
+  });
+
+  // Senarai aktiviti di sebelah kalendar
+  const ms=first.getTime();let list,title;
+  if(sel!==null){list=on(sel);title=new Date(sel).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+  else{list=rows.filter(r=>r._s<=last&&r._e>=ms);title='Aktiviti '+BLN[cm]+' '+cy}
+  $('agT').textContent=title;$('agAll').hidden=sel===null;
+  $('cnt').innerHTML=`<b>${list.length}</b> program`;
+  if(!list.length){$('agB').innerHTML=`<div class="empty"><b>Tiada aktiviti</b>${sel!==null?'Tiada program pada hari ini.':'Tiada program dalam bulan ini.'}</div>`;return}
+  const item=r=>`<div class="it ${col(r.unit)}">
+      <div class="pg">${esc(tc(r.program))}</div>
+      <div class="dt">${fd(r._s)}${r._e>r._s?' – '+fd(r._e):''}</div>
+      ${r.tempat?`<div class="tp">${esc(tc(r.tempat))}</div>`:''}
+      <div class="pics">${r.unit?`<span class="tag">${esc(r.unit)}</span>`:''}${r.pic.map(x=>`<span>${esc(nm(x))}</span>`).join('')}</div></div>`;
+  if(sel!==null){$('agB').innerHTML=list.map(item).join('');return}
+  let out='',cur=null;
+  list.forEach(r=>{const d=Math.max(r._s,ms);if(d!==cur){cur=d;out+=`<div class="agd">${esc(new Date(d).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'}))}${r._s<ms?' (bersambung)':''}</div>`}out+=item(r)});
+  $('agB').innerHTML=out;
+}
+
 function render(){
+  if(view==='kalendar')return renderCal();
   const q=$('q').value.trim().toLowerCase(),u=$('fUnit').value,p=$('fPic').value,d1=$('d1').value,d2=$('d2').value,custom=!!(d1||d2);
   const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),W=n.getDay();
   const T=new Date(y,m,d).getTime(),ws=new Date(y,m,d-W).getTime(),we=new Date(y,m,d-W+6).getTime(),me=new Date(y,m+1,0).getTime();
@@ -245,6 +374,11 @@ function init(){
   document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{period=b.dataset.p;$('d1').value='';$('d2').value='';render()});
   ['q','fUnit','fPic','d1','d2'].forEach(i=>$(i).addEventListener(i==='q'?'input':'change',render));
   $('rst').onclick=()=>{$('q').value='';$('fUnit').value='';$('fPic').value='';$('d1').value='';$('d2').value='';period='akan';render()};
+  document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  const mv=n=>{const d=new Date(cy,cm+n,1);cy=d.getFullYear();cm=d.getMonth();sel=null;renderCal()};
+  $('cPrev').onclick=()=>mv(-1);$('cNext').onclick=()=>mv(1);
+  $('cToday').onclick=()=>{const n=new Date();cy=n.getFullYear();cm=n.getMonth();sel=ymd(n);renderCal()};
+  $('agAll').onclick=()=>{sel=null;renderCal()};
   $('ref').onclick=load;$('add').onclick=openAdd;$('frm').onsubmit=save;
   $('x').onclick=$('cx').onclick=()=>$('dlg').close();
   $('fMula').onchange=()=>{const t=$('fTamat');t.min=$('fMula').value;if(!t.value||t.value<t.min)t.value=t.min};
@@ -256,6 +390,7 @@ function init(){
       storageBucket:"takwimspbm.firebasestorage.app",messagingSenderId:"340054026563",appId:"1:340054026563:web:b82ad2429ee748ba37e7f6"});
     db=firebase.database();initAuth();
   }catch(e){db=null}
+  setView(view);
   load();
 }
 document.addEventListener('DOMContentLoaded',init);
