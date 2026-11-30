@@ -12,6 +12,7 @@
 <style>
 :root{--red:#b3261e;--red-d:#8f1d17;--ink:#1c2230;--mute:#667085;--line:#e2e5ea;--bg:#f3f4f6;--card:#fff;--g:#14683c;--gb:#e2f3e9;--b:#27479a;--bb:#e6ecfb;--n:#4b5563;--nb:#eceef1}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Public Sans',system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #f0a8a3;outline-offset:2px}
@@ -70,8 +71,8 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .vw button{border:0;background:none;padding:7px 16px;font-weight:600;font-size:.88rem;cursor:pointer;color:var(--mute)}
 .vw button+button{border-left:1px solid var(--line)}
 .vw button[aria-pressed=true]{background:var(--red);color:#fff}
-body.cal .seg,body.cal .flt .dr{display:none}
-body.cal .flt{grid-template-columns:2fr 1fr 1.3fr}
+body.vcal .seg,body.vcal .flt .dr{display:none}
+body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 .calw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .cal{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -112,7 +113,7 @@ body.cal .flt{grid-template-columns:2fr 1fr 1.3fr}
 .agd{padding:8px 16px;background:#f7f8fa;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.8rem;font-weight:600}
 .agb>.agd:first-child{border-top:0}
 @media(max-width:960px){.calw{grid-template-columns:1fr}.ag{position:static}.agb{max-height:none}}
-@media(max-width:640px){.cd{min-height:58px;align-items:center;padding:4px 2px}.cd .ev,.cd .more{display:none}.dots{display:flex;justify-content:center}.wd div{text-align:center;padding:6px 2px}body.cal .flt{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.cd{min-height:58px;align-items:center;padding:4px 2px}.cd .ev,.cd .more{display:none}.dots{display:flex;justify-content:center}.wd div{text-align:center;padding:6px 2px}body.vcal .flt{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.flt{grid-template-columns:1fr 1fr}.flt label:first-child{grid-column:1/-1}}
 @media(max-width:760px){
  .cols{display:none}.row{grid-template-columns:1fr;gap:8px;padding:14px 16px}
@@ -251,7 +252,7 @@ function fillFilters(){
 
 function setView(v){
   view=v;try{localStorage.setItem('takwim_view',v)}catch(e){}
-  document.body.classList.toggle('cal',v==='kalendar');
+  document.body.classList.toggle('vcal',v==='kalendar');
   document.querySelectorAll('.vw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
   $('list').hidden=v==='kalendar';$('calw').hidden=v!=='kalendar';
   render();
