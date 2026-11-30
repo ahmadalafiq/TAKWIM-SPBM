@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Public Sans',
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #f0a8a3;outline-offset:2px}
 .bar{background:var(--card);border-bottom:3px solid var(--red);position:sticky;top:0;z-index:20}
-.bar>div{max-width:1120px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.bar>div{max-width:none;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
 .brand{flex:1;min-width:0}.brand h1{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
 .brand p{margin:0;font-size:.8rem;color:var(--mute)}
 .who{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;color:var(--mute)}
@@ -27,7 +27,7 @@ button,input,select{font:inherit;color:inherit}
 .btn:hover{background:var(--nb)}
 .btn.p{background:var(--red);border-color:var(--red);color:#fff}.btn.p:hover{background:var(--red-d)}
 .btn:disabled{opacity:.6;cursor:wait}
-main{max-width:1120px;margin:auto;padding:20px 20px 60px}
+main{max-width:none;margin:auto;padding:20px 24px 60px}
 .tools{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
 .seg{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
 .seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap;font-size:.88rem;font-weight:500}
@@ -73,7 +73,7 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .vw button[aria-pressed=true]{background:var(--red);color:#fff}
 body.vcal .seg,body.vcal .flt .dr{display:none}
 body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
-.calw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.calw{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,26vw,460px);gap:16px;align-items:start}
 .cal{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .ch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .ch h2{margin:0;font-size:1.05rem;flex:1}
@@ -82,7 +82,7 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 .wd,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wd div{padding:7px 8px;font-size:.75rem;font-weight:600;color:var(--mute);background:#fafafb;border-bottom:1px solid var(--line)}
 .wd div:first-child{color:var(--red)}
-.cd{min-height:108px;border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;padding:4px 5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;border-top:0;border-left:0;text-align:left;font:inherit;color:inherit;min-width:0}
+.cd{min-height:clamp(108px,13vh,170px);border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;padding:4px 5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;border-top:0;border-left:0;text-align:left;font:inherit;color:inherit;min-width:0}
 .cd:nth-child(7n){border-right:0}
 .cd:hover{background:#fcf6f6}
 .cd.o{background:#fafafb;color:#a0a6b1}
