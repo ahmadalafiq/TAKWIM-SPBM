@@ -50,3 +50,7 @@ Sekali sahaja selepas deploy:
 1. Dalam editor Apps Script, pilih fungsi **`ujiEmel`** > Jalankan > Benarkan. Semak emel ujian diterima
    dan Log menunjukkan "Firebase OK" serta "FIREBASE_SECRET ada". (Pencetus penyegerak juga perlukan kebenaran ini.)
 2. Untuk log keluar semua peranti: jalankan `logKeluarSemuaPeranti`.
+
+## Nota: jangan tulis `//` dalam rentetan JavaScript di index.html
+
+Apps Script (HtmlService) menganggap `//` sebagai permulaan komen walaupun ia berada dalam rentetan, contohnya `'https://...'`. Baki baris itu dibuang dan halaman jadi kosong (ralat "Invalid or unexpected token"). Bina URL dengan `['https:','','hos.com','laluan'].join('/')`. URL dalam atribut HTML seperti `<link href="https://...">` tidak terjejas.
