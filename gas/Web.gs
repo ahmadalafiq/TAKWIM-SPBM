@@ -170,7 +170,28 @@ function tambahProgram(token, rec) {
   return tambahProgram_(rec, email);
 }
 
+/** Kemas kini program sedia ada (mana-mana pengguna log masuk). */
+function kemaskiniProgram(token, key, rec) {
+  var email = wajibLogMasuk_(token);
+  key = String(key || '');
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(key)) throw new Error('Rujukan program tidak sah.');
+  if (!fb_('get', undefined, key)) throw new Error('Program ini sudah tiada. Muat semula halaman.');
+  var d = sahkanRekod_(rec);
+  d.dikemaskini_oleh = email;
+  d.dikemaskini_pada = new Date().toISOString();
+  fb_('patch', d, key);
+  return { key: key };
+}
+
 function tambahProgram_(rec, email) {
+  var d = sahkanRekod_(rec);
+  d.direkod_oleh = email;
+  d.direkod_pada = new Date().toISOString();
+  var r = fb_('post', d);
+  return { key: r && r.name };
+}
+
+function sahkanRekod_(rec) {
   rec = rec || {};
   var t = function (s, max) { return String(s == null ? '' : s).trim().slice(0, max); };
   var d = {
@@ -181,10 +202,7 @@ function tambahProgram_(rec, email) {
   if (!d.program || !d.unit || !d.tempat || !d.pic) throw new Error('Sila lengkapkan semua medan.');
   if (!tarikh.test(d.tarikh_mula) || !tarikh.test(d.tarikh_tamat)) throw new Error('Format tarikh tidak sah.');
   if (d.tarikh_tamat < d.tarikh_mula) throw new Error('Tarikh tamat tidak boleh lebih awal daripada tarikh mula.');
-  d.direkod_oleh = email;
-  d.direkod_pada = new Date().toISOString();
-  var r = fb_('post', d);
-  return { key: r && r.name };
+  return d;
 }
 
 function rahsiaFirebase_() {
@@ -193,8 +211,8 @@ function rahsiaFirebase_() {
 }
 
 /** Baca/tulis Firebase (FIREBASE_DATABASE_URL dan FIREBASE_PATH dari Code.gs). */
-function fb_(kaedah, badan) {
-  var url = FIREBASE_DATABASE_URL + '/' + FIREBASE_PATH + '.json';
+function fb_(kaedah, badan, kunci) {
+  var url = FIREBASE_DATABASE_URL + '/' + FIREBASE_PATH + (kunci ? '/' + kunci : '') + '.json';
   var secret = rahsiaFirebase_();
   if (secret) url += '?auth=' + encodeURIComponent(secret);
   var opt = { method: kaedah || 'get', muteHttpExceptions: true, contentType: 'application/json' };

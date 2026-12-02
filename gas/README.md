@@ -50,3 +50,8 @@ Sekali sahaja selepas deploy:
 1. Dalam editor Apps Script, pilih fungsi **`ujiEmel`** > Jalankan > Benarkan. Semak emel ujian diterima
    dan Log menunjukkan "Firebase OK" serta "FIREBASE_SECRET ada". (Pencetus penyegerak juga perlukan kebenaran ini.)
 2. Untuk log keluar semua peranti: jalankan `logKeluarSemuaPeranti`.
+
+## Nota: elak `\\` dalam index.html
+Web app versi 29 memaparkan halaman kosong kerana `index.html` mengandungi regex dengan dua garis
+condong terbalik berturut-turut. Ini disyaki merosakkan skrip apabila dihidangkan oleh HtmlService.
+Gunakan `String.fromCharCode(92)` jika perlukan aksara `\`.
