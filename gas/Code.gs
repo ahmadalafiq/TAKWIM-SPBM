@@ -152,19 +152,21 @@ function tarikDataBaruDariFirebase() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   const lastRow = sheet.getLastRow();
 
-  // Kumpul semua Firebase key yang SUDAH ada dalam Sheet
-  const keySediaAda = new Set();
+  // Peta Firebase key -> nombor baris dalam Sheet
+  const barisIkutKey = {};
   if (lastRow >= BARIS_MULA_DATA) {
     const keyColumn = sheet.getRange(BARIS_MULA_DATA, COL.FIREBASE_KEY, lastRow - BARIS_MULA_DATA + 1, 1).getValues();
-    keyColumn.forEach(r => { if (r[0]) keySediaAda.add(r[0]); });
+    keyColumn.forEach((r, i) => { if (r[0]) barisIkutKey[r[0]] = BARIS_MULA_DATA + i; });
   }
 
-  // Tarik semua data dari Firebase (read access = public, tak perlu auth)
-  const url = FIREBASE_DATABASE_URL + '/' + FIREBASE_PATH + '.json';
+  // Tarik semua data dari Firebase (guna FIREBASE_SECRET jika ada)
+  let url = FIREBASE_DATABASE_URL + '/' + FIREBASE_PATH + '.json';
+  const rahsia = typeof rahsiaFirebase_ === 'function' ? rahsiaFirebase_() : '';
+  if (rahsia) url += '?auth=' + encodeURIComponent(rahsia);
   const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
 
   if (response.getResponseCode() !== 200) {
-    Logger.log('RALAT tarik data: ' + response.getContentText());
+    Logger.log('RALAT tarik data (' + response.getResponseCode() + ')');
     return;
   }
 
@@ -174,31 +176,44 @@ function tarikDataBaruDariFirebase() {
     return;
   }
 
-  let ditambah = 0;
   const rowsBaru = [];
+  let dikemaskini = 0;
 
   Object.keys(semuaData).forEach(key => {
-    if (keySediaAda.has(key)) return; // dah ada, langkau
+    const item = semuaData[key] || {};
+    const baris = barisIkutKey[key];
 
-    const item = semuaData[key];
-    rowsBaru.push([
-      new Date(),               // A: Timestamp - masa rekod disync ke Sheet
-      '(dari laman web)',       // B: Email Address - rekod dari web tiada emel borang Sheet
-      item.program || '',       // C: PROGRAM
-      item.unit || '',          // D: UNIT
-      item.pic || '',           // E: PIC
-      item.tempat || '',        // F: TEMPAT
-      item.tarikh_mula || '',   // G: TARIKH MULA
-      item.tarikh_tamat || '',  // H: TARIKH TAMAT
-      '',                       // I: SURAT - tiada lampiran dari web
-      key                       // J: Firebase Key (rujukan dalaman)
-    ]);
-    ditambah++;
+    if (!baris) {
+      rowsBaru.push([
+        new Date(),                                  // A: Timestamp - masa rekod disync ke Sheet
+        item.direkod_oleh || '(dari laman web)',     // B: Email Address
+        item.program || '',                          // C: PROGRAM
+        item.unit || '',                             // D: UNIT
+        item.pic || '',                              // E: PIC
+        item.tempat || '',                           // F: TEMPAT
+        item.tarikh_mula || '',                      // G: TARIKH MULA
+        item.tarikh_tamat || '',                     // H: TARIKH TAMAT
+        '',                                          // I: SURAT - tiada lampiran dari web
+        key                                          // J: Firebase Key (rujukan dalaman)
+      ]);
+      return;
+    }
+
+    // Program yang diedit melalui web app: salin perubahan ke baris sedia ada (C-H)
+    if (!item.dikemaskini_pada) return;
+    const baru = [item.program || '', item.unit || '', item.pic || '', item.tempat || '',
+      item.tarikh_mula || '', item.tarikh_tamat || ''];
+    const julat = sheet.getRange(baris, COL.PROGRAM, 1, 6);
+    const lama = julat.getValues()[0].map((v, j) => j >= 4 ? formatTarikhUntukFirebase(v) : String(v));
+    if (lama.join('\u0001') !== baru.join('\u0001')) {
+      julat.setValues([baru]);
+      dikemaskini++;
+    }
   });
 
   if (rowsBaru.length > 0) {
     sheet.getRange(sheet.getLastRow() + 1, 1, rowsBaru.length, COL.FIREBASE_KEY).setValues(rowsBaru);
   }
 
-  Logger.log('Sync selesai. Rekod baru ditambah: ' + ditambah);
+  Logger.log('Sync selesai. Rekod baru: ' + rowsBaru.length + ' | Rekod diedit dikemas kini: ' + dikemaskini);
 }

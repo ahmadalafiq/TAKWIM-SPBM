@@ -41,7 +41,7 @@ dan mengemas kini deployment web app sedia ada, jadi URL kekal sama.
 ## Log masuk kod 6 digit melalui emel
 
 Web app dilaksanakan sebagai **Saya** dengan akses **Sesiapa sahaja** (`gas/appsscript.json`).
-Pengguna log masuk dengan kod 6 digit yang dihantar ke emel `@moe-dl.edu.my` atau `@moe.gov.my`,
+Pengguna log masuk dengan kod 6 digit yang dihantar ke emel `@moe-dl.edu.my` sahaja,
 dengan pilihan "Ingat peranti ini selama 30 hari". Semua data (`senaraiProgram`, `tambahProgram`)
 melalui `wajibLogMasuk_(token)` di `gas/Web.gs`; Firebase dibaca/ditulis oleh Apps Script
 menggunakan Script Property `FIREBASE_SECRET`.
