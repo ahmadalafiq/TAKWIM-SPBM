@@ -6,9 +6,6 @@
 <title>Takwim SPBM 2026 - PPD Subis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 :root{--red:#b3261e;--red-d:#8f1d17;--ink:#1c2230;--mute:#667085;--line:#e2e5ea;--bg:#f3f4f6;--card:#fff;--g:#14683c;--gb:#e2f3e9;--b:#27479a;--bb:#e6ecfb;--n:#4b5563;--nb:#eceef1}
 *{box-sizing:border-box}
@@ -122,13 +119,45 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
  .bar>div{padding:10px 14px}main{padding:14px 12px 60px}.who{display:none}
 }
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.lg{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
+.lgc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:12px;padding:28px 24px;width:min(420px,100%);display:grid;gap:16px;box-shadow:0 8px 30px rgba(20,24,33,.06)}
+.lgc h1{margin:0;font-size:1.25rem}.lgc p{margin:0;color:var(--mute);font-size:.9rem}
+.lgc form{display:grid;gap:14px}
+.lgc label.fl{display:grid;gap:5px;font-size:.85rem;font-weight:600}
+.lgc input[type=email],.lgc input[inputmode]{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:10px 12px;min-height:44px;background:#fff}
+.lgc input[inputmode]{font-size:1.4rem;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
+.lgc .btn{width:100%;min-height:44px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.chk small{display:block;color:var(--mute);font-size:.8rem}
+.lerr{background:#fdecea;color:var(--red-d);border-radius:8px;padding:10px 12px;font-size:.88rem;font-weight:500}
+.linfo{background:var(--gb);color:var(--g);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.lgc .lnk{justify-self:center}
 </style>
 </head>
 <body>
+<section class="lg" id="login" hidden aria-labelledby="lgT">
+  <div class="lgc">
+    <div><h1 id="lgT">Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis. Log masuk dengan emel rasmi @moe-dl.edu.my atau @moe.gov.my.</p></div>
+    <div class="lerr" id="lErr" role="alert" hidden></div>
+    <form id="fEmel">
+      <label class="fl">Emel rasmi<input type="email" id="lEmel" autocomplete="email" required placeholder="nama@moe-dl.edu.my"></label>
+      <button class="btn p" id="bHantar">Hantar kod ke emel</button>
+    </form>
+    <form id="fKod" hidden>
+      <div class="linfo" id="lInfo"></div>
+      <label class="fl">Kod 6 digit<input id="lKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"></label>
+      <label class="chk"><input type="checkbox" id="lIngat" checked><span>Ingat peranti ini selama 30 hari<small>Jangan tandakan jika ini komputer kongsi / awam.</small></span></label>
+      <button class="btn p" id="bSahkan">Sahkan &amp; masuk</button>
+      <button type="button" class="lnk" id="bTukar">Tukar emel / hantar semula kod</button>
+    </form>
+  </div>
+</section>
+<div id="app" hidden>
 <header class="bar"><div>
   <div class="brand"><h1>Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis</p></div>
   <div id="auth"></div>
-  <button class="btn p" id="add">Tambah program</button>
+  <button class="btn p" id="add" hidden>Tambah program</button>
 </div></header>
 
 <main>
@@ -185,11 +214,13 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
     <div class="da"><button type="button" class="btn" id="cx">Batal</button><button class="btn p" id="sv">Simpan program</button></div>
   </form>
 </dialog>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
-const DOMAIN="@moe-dl.edu.my",PREFIX="ppd-y044";
-const okEmail=e=>!!e&&e.toLowerCase().endsWith(DOMAIN)&&e.toLowerCase().startsWith(PREFIX);
+// URL Web app Apps Script (Deploy > Urus deployment). Bukan rahsia: semua data dilindungi token log masuk.
+const URL_WEBAPP="TAMPAL_URL_WEBAPP_DI_SINI";
+const TKEY="takwim_token";
 const PICS=["ABANG IZZAT BIN ABANG ABDUL RAHMAN","AHMAD AL-AFIQ BIN FADLI","CHRISTOPHER ANAK BARAT","IRWAN BIN TAMBI","ISWAZIAH BINTI MUSTAFA"];
 const LOW=["dan","di","ke","dari","untuk","bagi","yang","bin","binti","anak","dalam","pada","dengan"];
 const $=id=>document.getElementById(id);
@@ -198,7 +229,7 @@ const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Dat
 const nm=s=>s.toLowerCase().replace(/[\p{L}']+/gu,w=>LOW.includes(w)?w:w[0].toUpperCase()+w.slice(1));
 const tc=s=>{s=(s||'').trim();if(s!==s.toUpperCase())return s;return s.replace(/[\p{L}']+/gu,w=>{const l=w.toLowerCase();return LOW.includes(l)?l:(w.length>=5?l[0].toUpperCase()+l.slice(1):w)})};
 const fd=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
-let all=[],db=null,user=null,period='akan',tt;
+let all=[],user=null,token='',period='akan',tt,lEmel='';
 let view='senarai',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
 try{if(localStorage.getItem('takwim_view')==='kalendar')view='kalendar'}catch(e){}
 const DAY=864e5,BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
@@ -211,20 +242,71 @@ const base=r=>{const q=$('q').value.trim().toLowerCase(),u=$('fUnit').value,p=$(
 
 function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className=ok?'':'err';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)}
 
-function initAuth(){
-  firebase.auth().onAuthStateChanged(u=>{
-    if(u&&!okEmail(u.email)){firebase.auth().signOut();user=null;toast('Akses ditolak. Hanya emel rasmi PPD ('+PREFIX+'... '+DOMAIN+') dibenarkan.',false)}
-    else user=u||null;
-    $('auth').innerHTML=user?`<span class="who" title="${esc(user.email)}">${esc(user.email)}</span><button class="lnk" id="out">Log keluar</button>`:'';
-    if(user)$('out').onclick=()=>firebase.auth().signOut();
-  });
+// ===== Panggilan API & log masuk =====
+const simpanToken=t=>{token=t||'';try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}};
+function api(fn,args,ok,gagal){
+  const p=(async()=>{
+    if(!/^https:\/\/script\.google\.com\//.test(URL_WEBAPP))throw new Error('URL Web app Apps Script belum ditetapkan dalam index.html.');
+    let r;
+    try{r=await fetch(URL_WEBAPP,{method:'POST',redirect:'follow',body:JSON.stringify({fn,token,args:args||[]})})}
+    catch(e){throw new Error('Tidak dapat menghubungi pelayan. Semak sambungan internet anda.')}
+    let j;try{j=await r.json()}catch(e){throw new Error('Jawapan pelayan tidak sah ('+r.status+').')}
+    if(!j.ok){
+      const m=String(j.error||'Ralat tidak diketahui.');
+      if(m.includes('SESI_TAMAT')){simpanToken('');user=null;tunjukLogin('Sesi anda telah tamat. Sila log masuk semula.');const e=new Error(m);e.sesi=true;throw e}
+      throw new Error(m);
+    }
+    return j.data;
+  })();
+  if(ok||gagal)p.then(ok||(()=>{}),gagal||(()=>{}));
+  return p;
+}
+function lErr(m){$('lErr').textContent=m||'';$('lErr').hidden=!m}
+function tunjukLogin(m){
+  $('app').hidden=true;$('login').hidden=false;$('fEmel').hidden=false;$('fKod').hidden=true;
+  if($('dlg').open)$('dlg').close();
+  lErr(m||'');setTimeout(()=>$('lEmel').focus(),0);
+}
+function masuk(u){
+  user=u;$('login').hidden=true;$('app').hidden=false;
+  $('auth').innerHTML=`<span class="who" title="${esc(u.email)}">${esc(u.email)}</span><button class="lnk" id="out">Log keluar</button>`;
+  $('out').onclick=logKeluarUI;$('add').hidden=!u.bolehTambah;
+  setView(view);load();
+}
+const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel @moe-dl.edu.my atau @moe.gov.my dibenarkan.':m;
+async function hantarKodUI(ev){
+  ev.preventDefault();lErr('');
+  const em=$('lEmel').value.trim().toLowerCase();
+  if(!/@(moe-dl\.edu\.my|moe\.gov\.my)$/.test(em))return lErr('Akses ditolak. Hanya emel @moe-dl.edu.my atau @moe.gov.my dibenarkan.');
+  const b=$('bHantar'),t=b.textContent;b.disabled=true;b.textContent='Menghantar...';
+  try{
+    await api('mintaKod',[em]);lEmel=em;
+    $('lInfo').textContent='Kod 6 digit telah dihantar ke '+em+'. Semak peti masuk (atau folder spam). Kod sah selama 10 minit.';
+    $('fEmel').hidden=true;$('fKod').hidden=false;$('lKod').value='';$('lKod').focus();
+  }catch(e){lErr(msgRalat(e.message))}
+  finally{b.disabled=false;b.textContent=t}
+}
+async function sahkanKodUI(ev){
+  ev.preventDefault();lErr('');
+  const kod=$('lKod').value.replace(/\D/g,'');
+  if(kod.length!==6)return lErr('Sila masukkan kod 6 digit.');
+  const b=$('bSahkan'),t=b.textContent;b.disabled=true;b.textContent='Mengesahkan...';
+  try{
+    const r=await api('sahkanKod',[lEmel,kod,$('lIngat').checked]);
+    simpanToken(r.token);$('lKod').value='';masuk(r);
+  }catch(e){lErr(msgRalat(e.message));$('lKod').select()}
+  finally{b.disabled=false;b.textContent=t}
+}
+async function logKeluarUI(){
+  const t=token;simpanToken('');user=null;all=[];
+  try{if(t)await fetch(URL_WEBAPP,{method:'POST',body:JSON.stringify({fn:'logKeluar',token:t,args:[]})})}catch(e){}
+  tunjukLogin('');toast('Anda telah log keluar.');
 }
 
 async function load(){
   $('list').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';
   try{
-    if(!db)throw new Error("Firebase tidak dapat dimuatkan. Semak sambungan internet anda.");
-    const v=(await db.ref('takwim_spbm').once('value')).val()||{};
+    const v=(await api('senaraiProgram'))||{};
     all=Object.entries(v).map(([k,r])=>{
       const s=parseD(r.tarikh_mula),e=parseD(r.tarikh_tamat),ok=!isNaN(s);
       return{key:k,program:r.program||'',unit:(r.unit||'').trim().toUpperCase(),tempat:r.tempat||'',
@@ -234,6 +316,7 @@ async function load(){
     fillFilters();render();
     const n=new Date();$('upd').textContent='Dikemas kini '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   }catch(err){
+    if(err.sesi)return;
     console.error(err);
     const eh=`<div class="empty"><b>Data tidak dapat dimuatkan</b>${esc(err.message)}<br><br><button class="btn" onclick="load()">Cuba lagi</button></div>`;
     $('list').innerHTML=eh;$('agB').innerHTML=eh;
@@ -344,14 +427,9 @@ function render(){
   $('list').innerHTML=h;
 }
 
-async function openAdd(){
-  if(!user){
-    try{
-      const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({hd:'moe-dl.edu.my'});
-      const r=await firebase.auth().signInWithPopup(pr);
-      if(!(r.user&&okEmail(r.user.email)))return;
-    }catch(e){if(!/popup-closed|cancelled/.test(e.code||''))toast('Log masuk gagal: '+e.message,false);return}
-  }
+function openAdd(){
+  if(!user)return tunjukLogin('');
+  if(!user.bolehTambah)return toast('Akaun ini tidak dibenarkan menambah program.',false);
   $('dlg').showModal();
 }
 
@@ -363,10 +441,9 @@ async function save(ev){
   if(!pic.length)return toast('Sila pilih sekurang-kurangnya satu PIC.',false);
   const b=$('sv'),t=b.textContent;b.disabled=true;b.textContent='Menyimpan...';
   try{
-    if(!db)throw new Error("Pangkalan data tidak bersedia.");
-    await db.ref('takwim_spbm').push().set({program:$('fProg').value.trim(),tarikh_mula:mula,tarikh_tamat:tamat,unit:$('fU').value.trim(),pic:pic.join(', '),tempat:$('fT').value.trim()});
+    await api('tambahProgram',[{program:$('fProg').value.trim(),tarikh_mula:mula,tarikh_tamat:tamat,unit:$('fU').value.trim(),pic:pic.join(', '),tempat:$('fT').value.trim()}]);
     $('dlg').close();$('frm').reset();toast('Program berjaya ditambah.');load();
-  }catch(e){console.error(e);toast('Gagal menyimpan: '+e.message,false)}
+  }catch(e){if(!e.sesi){console.error(e);toast('Gagal menyimpan: '+e.message,false)}}
   finally{b.disabled=false;b.textContent=t}
 }
 
@@ -383,16 +460,13 @@ function init(){
   $('ref').onclick=load;$('add').onclick=openAdd;$('frm').onsubmit=save;
   $('x').onclick=$('cx').onclick=()=>$('dlg').close();
   $('fMula').onchange=()=>{const t=$('fTamat');t.min=$('fMula').value;if(!t.value||t.value<t.min)t.value=t.min};
-  try{
-    if(!window.firebase)throw 0;
-    if(!firebase.apps.length)firebase.initializeApp({
-      apiKey:"AIzaSyCvs8PD_8Y-JKt2CK_Oxeixy7HuduSpeTQ",authDomain:"takwimspbm.firebaseapp.com",
-      databaseURL:"https://takwimspbm-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"takwimspbm",
-      storageBucket:"takwimspbm.firebasestorage.app",messagingSenderId:"340054026563",appId:"1:340054026563:web:b82ad2429ee748ba37e7f6"});
-    db=firebase.database();initAuth();
-  }catch(e){db=null}
-  setView(view);
-  load();
+  $('fEmel').onsubmit=hantarKodUI;$('fKod').onsubmit=sahkanKodUI;
+  $('bTukar').onclick=()=>{$('fKod').hidden=true;$('fEmel').hidden=false;lErr('');$('lEmel').value=lEmel;$('lEmel').focus()};
+  $('lKod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
+  try{token=localStorage.getItem(TKEY)||''}catch(e){token=''}
+  if(!/^https:\/\/script\.google\.com\//.test(URL_WEBAPP))return tunjukLogin('Sistem log masuk belum disambungkan: URL Web app Apps Script belum ditetapkan dalam index.html. Sila maklumkan pentadbir.');
+  if(!token)return tunjukLogin('');
+  api('semakToken').then(masuk).catch(e=>{if(!e.sesi)tunjukLogin('Sesi tidak dapat disemak: '+e.message+' Muat semula halaman untuk cuba lagi.')});
 }
 document.addEventListener('DOMContentLoaded',init);
 </script>
