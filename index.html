@@ -53,6 +53,7 @@ main{max-width:none;margin:auto;padding:20px 24px 60px}
 .sk{height:58px;margin:12px 18px;border-radius:8px;background:linear-gradient(90deg,#eef0f3 25%,#f7f8fa 50%,#eef0f3 75%);background-size:200% 100%;animation:sh 1.3s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ub{padding:16px 20px 20px;display:grid;gap:12px}.ua{display:flex;gap:8px}.ua input,.ur input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.un{margin:0;font-size:.78rem;color:var(--mute)}.ul{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px}.ur{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.ur:last-child{border-bottom:0}.ur b{flex:1;font-size:.88rem;word-break:break-word}.ur small{color:var(--mute);white-space:nowrap}.ur .lnk{font-size:.8rem}
 dialog::backdrop{background:rgba(20,24,33,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:1.05rem}
@@ -180,7 +181,7 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 
   <div class="meta">
     <span id="cnt"><b>0</b> program</span>
-    <span><span id="upd"></span> <button class="lnk" id="xls">Muat turun Excel</button> <button class="lnk" id="ref">Muat semula</button> <button class="lnk" id="rst">Set semula tapisan</button></span>
+    <span><span id="upd"></span> <button class="lnk" id="unitB">Urus unit</button> <button class="lnk" id="xls">Muat turun Excel</button> <button class="lnk" id="ref">Muat semula</button> <button class="lnk" id="rst">Set semula tapisan</button></span>
   </div>
 
   <div class="list" id="list" aria-live="polite"></div>
@@ -209,13 +210,21 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
     <label class="w">Nama program<input id="fProg" required placeholder="Contoh: Bengkel Pemantapan ICT"></label>
     <label>Tarikh mula<input type="date" id="fMula" required></label>
     <label>Tarikh tamat<input type="date" id="fTamat" required></label>
-    <label>Unit<input id="fU" list="dlU" required placeholder="Tulis atau pilih unit"><datalist id="dlU"></datalist></label>
+    <label>Unit<select id="fU" required><option value="">Pilih unit</option></select></label>
     <label>Tempat<input id="fT" required placeholder="Contoh: Bilik Mesyuarat Utama"></label>
     <div class="w"><div style="font-size:.82rem;font-weight:600;margin-bottom:6px">PIC (boleh pilih lebih daripada satu)</div><div class="pk" id="pk"></div></div>
     <div class="da"><button type="button" class="btn" id="cx">Batal</button><button class="btn p" id="sv">Simpan program</button></div>
   </form>
 </dialog>
 </div>
+<dialog id="dlgU">
+  <div class="dh"><h2>Urus unit</h2><button class="lnk" type="button" id="xU">Tutup</button></div>
+  <div class="ub">
+    <form id="fUB" class="ua"><input id="uBaru" maxlength="100" required placeholder="Nama unit baharu" aria-label="Nama unit baharu"><button class="btn p">Tambah</button></form>
+    <p class="un">Menukar nama unit akan mengemas kini semua program unit itu. Tukar kepada nama unit lain yang sedia ada untuk menggabungkan kedua-duanya. Unit yang masih digunakan tidak boleh dibuang.</p>
+    <div id="uList" class="ul"></div>
+  </div>
+</dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -267,7 +276,7 @@ function masuk(u){
   user=u;$('login').hidden=true;$('app').hidden=false;
   $('auth').innerHTML=`<span class="who" title="${esc(u.email)}">${esc(u.email)}</span><button class="lnk" id="out">Log keluar</button>`;
   $('out').onclick=logKeluarUI;
-  setView(view);load();
+  setView(view);load();muatUnit();
 }
 const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel @moe-dl.edu.my dibenarkan.':m;
 async function hantarKodUI(ev){
@@ -326,7 +335,6 @@ function fillFilters(){
   u.value=cu;
   p.innerHTML='<option value="">Semua PIC</option>'+PICS.map(x=>`<option value="${esc(x)}">${esc(nm(x))}</option>`).join('');
   p.value=cp;
-  $('dlU').innerHTML=units.map(x=>`<option value="${esc(x)}">`).join('');
 }
 
 function setView(v){
@@ -423,14 +431,39 @@ function render(){
   $('list').innerHTML=h;
 }
 
-let editKey=null;
+let editKey=null,UNITS=[],KIRA={},uEdit=null,uBuang=null;
+function isiUnitPilih(semasa){
+  const L=[...UNITS];if(semasa&&!L.includes(semasa))L.push(semasa);
+  $('fU').innerHTML='<option value="">Pilih unit</option>'+L.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('fU').value=semasa||'';
+}
+function terimaUnit(m){UNITS=(m&&m.unit)||[];KIRA=(m&&m.kiraan)||{};renderUnit()}
+async function muatUnit(){try{terimaUnit(await api('senaraiUnit'))}catch(e){if(!e.sesi)console.error(e)}}
+function renderUnit(){
+  const el=$('uList');if(!el)return;
+  if(!UNITS.length){el.innerHTML='<div class="ur"><small>Tiada unit lagi.</small></div>';return}
+  el.innerHTML=UNITS.map((u,i)=>{
+    const n=KIRA[u]||0,c=`<small>${n} program</small>`;
+    if(uEdit===u)return `<form class="ur" data-i="${i}" data-a="simpan"><input value="${esc(u)}" maxlength="100" required aria-label="Nama baharu bagi ${esc(u)}"><button class="lnk">Simpan</button><button class="lnk" type="button" data-a="batal">Batal</button></form>`;
+    if(uBuang===u)return `<div class="ur" data-i="${i}"><b>Buang ${esc(u)}?</b><button class="lnk" data-a="yaBuang">Ya, buang</button><button class="lnk" data-a="batal">Batal</button></div>`;
+    return `<div class="ur" data-i="${i}"><b>${esc(u)}</b>${c}<button class="lnk" data-a="edit">Edit</button>${n?'':'<button class="lnk" data-a="buang">Buang</button>'}</div>`;
+  }).join('');
+  const f=el.querySelector('form input');if(f){f.focus();f.select()}
+}
+async function opUnit(fn,args,btn){
+  if(btn)btn.disabled=true;
+  try{const m=await api(fn,args);uEdit=uBuang=null;terimaUnit(m);toast(m.mesej||'Disimpan.');if(fn!=='tambahUnit')load();return true}
+  catch(e){if(!e.sesi)toast(e.message,false);return false}
+  finally{if(btn)btn.disabled=false}
+}
+function bukaUnit(){if(!user)return tunjukLogin('');uEdit=uBuang=null;renderUnit();$('dlgU').showModal();muatUnit()}
 function setPics(sel){
   const S=sel.map(x=>x.toUpperCase()),list=[...PICS,...S.filter(x=>!PICS.includes(x))];
   $('pk').innerHTML=list.map((x,i)=>`<label><input type="checkbox" value="${esc(x)}" id="pc${i}"${S.includes(x)?' checked':''}>${esc(nm(x))}</label>`).join('');
 }
 function openAdd(){
   if(!user)return tunjukLogin('');
-  editKey=null;$('frm').reset();setPics([]);$('fTamat').min='';$('dlgT').textContent='Tambah program baharu';$('sv').textContent='Simpan program';
+  editKey=null;$('frm').reset();isiUnitPilih('');setPics([]);$('fTamat').min='';$('dlgT').textContent='Tambah program baharu';$('sv').textContent='Simpan program';
   $('dlg').showModal();
 }
 function openEdit(k){
@@ -438,7 +471,7 @@ function openEdit(k){
   const r=all.find(x=>x.key===k);if(!r)return;
   editKey=k;$('frm').reset();
   $('fProg').value=r._r.program||'';$('fMula').value=(r._r.tarikh_mula||'').slice(0,10);$('fTamat').value=(r._r.tarikh_tamat||r._r.tarikh_mula||'').slice(0,10);
-  $('fU').value=(r._r.unit||'').trim();$('fT').value=r._r.tempat||'';setPics(r.pic);$('fTamat').min=$('fMula').value;
+  isiUnitPilih((r._r.unit||'').trim().replace(/\s+/g,' ').toUpperCase());$('fT').value=r._r.tempat||'';setPics(r.pic);$('fTamat').min=$('fMula').value;
   $('dlgT').textContent='Edit program';$('sv').textContent='Simpan perubahan';
   $('dlg').showModal();
 }
@@ -499,7 +532,11 @@ function init(){
   $('cPrev').onclick=()=>mv(-1);$('cNext').onclick=()=>mv(1);
   $('cToday').onclick=()=>{const n=new Date();cy=n.getFullYear();cm=n.getMonth();sel=ymd(n);renderCal()};
   $('agAll').onclick=()=>{sel=null;renderCal()};
-  $('ref').onclick=load;$('add').onclick=openAdd;$('xls').onclick=muatTurunExcel;
+  $('ref').onclick=load;$('add').onclick=openAdd;$('xls').onclick=muatTurunExcel;$('unitB').onclick=bukaUnit;$('xU').onclick=()=>$('dlgU').close();
+  $('fUB').onsubmit=async e=>{e.preventDefault();const b=e.submitter,v=$('uBaru').value;if(await opUnit('tambahUnit',[v],b))$('uBaru').value=''};
+  $('uList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM')return;const u=UNITS[+b.closest('[data-i]').dataset.i],a=b.dataset.a;
+    if(a==='edit'){uEdit=u;uBuang=null;renderUnit()}else if(a==='buang'){uBuang=u;uEdit=null;renderUnit()}else if(a==='batal'){uEdit=uBuang=null;renderUnit()}else if(a==='yaBuang')opUnit('buangUnit',[u],b)});
+  $('uList').addEventListener('submit',e=>{e.preventDefault();const f=e.target,u=UNITS[+f.dataset.i];opUnit('namaSemulaUnit',[u,f.querySelector('input').value],e.submitter)});
   ['list','agB'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.ed');if(b)openEdit(b.dataset.k)}));$('frm').onsubmit=save;
   $('x').onclick=$('cx').onclick=()=>$('dlg').close();
   $('fMula').onchange=()=>{const t=$('fTamat');t.min=$('fMula').value;if(!t.value||t.value<t.min)t.value=t.min};
