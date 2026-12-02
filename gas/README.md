@@ -38,17 +38,15 @@ dan mengemas kini deployment web app sedia ada, jadi URL kekal sama.
 6. Selepas itu, setiap perubahan di `main` akan dihantar sendiri. Untuk hantar secara manual:
    Actions > **Deploy ke Apps Script** > Run workflow.
 
-## Tambah program melalui Apps Script (emel terus)
+## Log masuk kod 6 digit melalui emel
 
-Web app dilaksanakan sebagai **pengguna yang mengakses** dengan akses **sesiapa dengan akaun Google**
-(`gas/appsscript.json`). `doGet` hanya memaparkan takwim kepada akaun `@moe-dl.edu.my` dan `@moe.gov.my`;
-`tambahProgram` menyemak domain sekali lagi dan merekod `direkod_oleh` daripada emel Google pengguna.
+Web app dilaksanakan sebagai **Saya** dengan akses **Sesiapa sahaja** (`gas/appsscript.json`).
+Pengguna log masuk dengan kod 6 digit yang dihantar ke emel `@moe-dl.edu.my` atau `@moe.gov.my`,
+dengan pilihan "Ingat peranti ini selama 30 hari". Semua data (`senaraiProgram`, `tambahProgram`)
+melalui `wajibLogMasuk_(token)` di `gas/Web.gs`; Firebase dibaca/ditulis oleh Apps Script
+menggunakan Script Property `FIREBASE_SECRET`.
 
 Sekali sahaja selepas deploy:
-1. **FIREBASE_SECRET:** Firebase console > Tetapan projek > Akaun perkhidmatan > Rahsia pangkalan data > tunjuk & salin.
-   Apps Script > Tetapan projek > Sifat skrip > Tambah: `FIREBASE_SECRET` = rahsia tadi.
-2. **Benarkan semula:** dalam editor Apps Script, pilih fungsi `sahkanKebenaran` > Jalankan > Benarkan
-   (pencetus `tarikDataBaruDariFirebase` perlukan kebenaran baharu ini).
-
-Pengguna kali pertama akan nampak skrin kebenaran Google (lihat emel, sambung ke perkhidmatan luar,
-Sheet); mereka klik Benarkan sekali sahaja.
+1. Dalam editor Apps Script, pilih fungsi **`ujiEmel`** > Jalankan > Benarkan. Semak emel ujian diterima
+   dan Log menunjukkan "Firebase OK" serta "FIREBASE_SECRET ada". (Pencetus penyegerak juga perlukan kebenaran ini.)
+2. Untuk log keluar semua peranti: jalankan `logKeluarSemuaPeranti`.
