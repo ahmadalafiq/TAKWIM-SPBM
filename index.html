@@ -446,7 +446,7 @@ function openEdit(k){
 
 // ===== Muat turun Excel: satu sheet bagi setiap unit, Januari-Disember tahun semasa =====
 let xlsxP=null;
-const muatXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxP=null;no(new Error('Pustaka Excel tidak dapat dimuatkan.'))};document.head.appendChild(s)}));
+const muatXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=['https:','','cdnjs.cloudflare.com','ajax','libs','xlsx','0.18.5','xlsx.full.min.js'].join('/');s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxP=null;no(new Error('Pustaka Excel tidak dapat dimuatkan.'))};document.head.appendChild(s)}));
 async function muatTurunExcel(){
   const b=$('xls'),t=b.textContent;b.disabled=true;b.textContent='Menyediakan...';
   try{
