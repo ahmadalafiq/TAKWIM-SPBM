@@ -1,0 +1,85 @@
+name: Deploy ke Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'gas/**'
+      - '.github/workflows/gas-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: gas-deploy
+  cancel-in-progress: false
+
+env:
+  SCRIPT_ID: 118h8MCZdUQb6kR1aw2IS8r1uBvwoZL7nyLQyR-vjIGZCDozPvzssZd51
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Semak persediaan
+        id: sedia
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then
+            echo "::warning::Secret CLASPRC_JSON belum ditetapkan, deploy dilangkau. Lihat gas/README.md."
+            echo "jalan=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ ! -f gas/Code.gs ] || [ ! -f gas/appsscript.json ]; then
+            echo "::error::gas/Code.gs atau gas/appsscript.json tiada. Jalankan 'Tarik kod dari Apps Script' dan merge dahulu supaya skrip penyegerak tidak terpadam."
+            exit 1
+          fi
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          echo "jalan=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.sedia.outputs.jalan == 'true'
+        with:
+          node-version: 20
+
+      - name: Sediakan fail untuk dihantar
+        if: steps.sedia.outputs.jalan == 'true'
+        run: |
+          mkdir -p build
+          find gas -maxdepth 1 -type f \( -name '*.gs' -o -name '*.html' -o -name 'appsscript.json' \) ! -name 'index.dari-gas.html' -exec cp {} build/ \;
+          cp index.html build/index.html
+          printf '{"scriptId":"%s","rootDir":"build","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
+          ls -la build
+
+      - name: Pastikan tiada fail Apps Script akan terpadam
+        if: steps.sedia.outputs.jalan == 'true'
+        run: |
+          mkdir -p /tmp/semasa && cd /tmp/semasa
+          printf '{"scriptId":"%s","rootDir":".","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
+          npx -y @google/clasp@2.4.2 pull
+          hilang=""
+          for f in *; do
+            [ "$f" = ".clasp.json" ] && continue
+            [ -f "$GITHUB_WORKSPACE/build/$f" ] || hilang="$hilang $f"
+          done
+          if [ -n "$hilang" ]; then
+            echo "::error::Fail ini ada di Apps Script tetapi tiada dalam repo:$hilang. Tambah ke folder gas/ dahulu."
+            exit 1
+          fi
+
+      - name: Hantar kod (clasp push)
+        if: steps.sedia.outputs.jalan == 'true'
+        run: npx -y @google/clasp@2.4.2 push -f
+
+      - name: Kemas kini deployment web app
+        if: steps.sedia.outputs.jalan == 'true'
+        env:
+          DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$DEPLOYMENT_ID" ]; then
+            echo "::warning::GAS_DEPLOYMENT_ID belum ditetapkan. Kod dikemas kini pada Head sahaja; URL web app masih guna versi lama."
+            exit 0
+          fi
+          npx -y @google/clasp@2.4.2 deploy -i "$DEPLOYMENT_ID" -d "GitHub ${GITHUB_SHA::7}"
+          echo "Deployment $DEPLOYMENT_ID dikemas kini ke ${GITHUB_SHA::7}." >> "$GITHUB_STEP_SUMMARY"
