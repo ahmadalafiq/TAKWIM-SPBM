@@ -200,6 +200,8 @@ function sahkanRekod_(rec) {
   };
   var tarikh = /^\d{4}-\d{2}-\d{2}$/;
   if (!d.program || !d.unit || !d.tempat || !d.pic) throw new Error('Sila lengkapkan semua medan.');
+  d.unit = normUnit_(d.unit);
+  if (senaraiUnit_().indexOf(d.unit) < 0) throw new Error('Unit "' + d.unit + '" tiada dalam senarai. Tambah unit itu dahulu melalui Urus unit.');
   if (!tarikh.test(d.tarikh_mula) || !tarikh.test(d.tarikh_tamat)) throw new Error('Format tarikh tidak sah.');
   if (d.tarikh_tamat < d.tarikh_mula) throw new Error('Tarikh tamat tidak boleh lebih awal daripada tarikh mula.');
   return d;
@@ -212,7 +214,11 @@ function rahsiaFirebase_() {
 
 /** Baca/tulis Firebase (FIREBASE_DATABASE_URL dan FIREBASE_PATH dari Code.gs). */
 function fb_(kaedah, badan, kunci) {
-  var url = FIREBASE_DATABASE_URL + '/' + FIREBASE_PATH + (kunci ? '/' + kunci : '') + '.json';
+  return fbLaluan_(FIREBASE_PATH + (kunci ? '/' + kunci : ''), kaedah, badan);
+}
+
+function fbLaluan_(laluan, kaedah, badan) {
+  var url = FIREBASE_DATABASE_URL + '/' + laluan + '.json';
   var secret = rahsiaFirebase_();
   if (secret) url += '?auth=' + encodeURIComponent(secret);
   var opt = { method: kaedah || 'get', muteHttpExceptions: true, contentType: 'application/json' };
@@ -226,4 +232,120 @@ function fb_(kaedah, badan, kunci) {
       : 'Pangkalan data tidak dapat dicapai (' + code + ').');
   }
   return JSON.parse(res.getContentText() || 'null');
+}
+
+// ===== Unit (senarai disimpan di Firebase: takwim_unit) =====
+var UNIT_PATH = 'takwim_unit';
+
+function normUnit_(s) {
+  return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toUpperCase().slice(0, 100);
+}
+
+/** Senarai unit tersusun: unit tersimpan + unit yang masih digunakan oleh program. */
+function senaraiUnit_(program) {
+  if (!program) program = fb_('get') || {};
+  var u = fbLaluan_(UNIT_PATH, 'get'), ada = {};
+  if (u && typeof u === 'object') {
+    (Array.isArray(u) ? u : Object.keys(u).map(function (k) { return u[k]; }))
+      .forEach(function (x) { x = normUnit_(x); if (x) ada[x] = 1; });
+  }
+  var simpan = !u;
+  Object.keys(kiraUnit_(program)).forEach(function (n) { if (!ada[n]) { ada[n] = 1; simpan = true; } });
+  var l = Object.keys(ada).sort();
+  if (simpan && l.length) fbLaluan_(UNIT_PATH, 'put', l);
+  return l;
+}
+
+function simpanUnit_(l) {
+  l = l.filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
+  fbLaluan_(UNIT_PATH, 'put', l.length ? l : null);
+}
+
+function kiraUnit_(program) {
+  var c = {};
+  Object.keys(program || {}).forEach(function (k) {
+    var n = normUnit_(program[k] && program[k].unit);
+    if (n) c[n] = (c[n] || 0) + 1;
+  });
+  return c;
+}
+
+function maklumatUnit_() {
+  var p = fb_('get') || {};
+  return { unit: senaraiUnit_(p), kiraan: kiraUnit_(p) };
+}
+
+function kunciUnit_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function senaraiUnit(token) {
+  wajibLogMasuk_(token);
+  return maklumatUnit_();
+}
+
+function tambahUnit(token, nama) {
+  wajibLogMasuk_(token);
+  var n = normUnit_(nama);
+  if (!n) throw new Error('Sila tulis nama unit.');
+  return kunciUnit_(function () {
+    var l = senaraiUnit_();
+    if (l.indexOf(n) >= 0) throw new Error('Unit ' + n + ' sudah ada.');
+    l.push(n);
+    simpanUnit_(l);
+    var m = maklumatUnit_();
+    m.mesej = 'Unit ' + n + ' ditambah.';
+    return m;
+  });
+}
+
+/** Tukar nama unit dan kemas kini semua program yang menggunakannya. Nama yang sudah wujud = gabungkan. */
+function namaSemulaUnit(token, lama, baru) {
+  var email = wajibLogMasuk_(token);
+  var L = normUnit_(lama), B = normUnit_(baru);
+  if (!B) throw new Error('Sila tulis nama unit baharu.');
+  return kunciUnit_(function () {
+    var p = fb_('get') || {};
+    var l = senaraiUnit_(p);
+    if (l.indexOf(L) < 0) throw new Error('Unit ' + L + ' tiada lagi. Muat semula halaman.');
+    var gabung = L !== B && l.indexOf(B) >= 0;
+    if (L !== B) {
+      l = l.filter(function (x) { return x !== L; });
+      l.push(B);
+      simpanUnit_(l);
+    }
+    var kemas = {}, n = 0, masa = new Date().toISOString();
+    Object.keys(p).forEach(function (k) {
+      var u = p[k] && p[k].unit;
+      if (normUnit_(u) === L && u !== B) {
+        kemas[k + '/unit'] = B;
+        kemas[k + '/dikemaskini_oleh'] = email;
+        kemas[k + '/dikemaskini_pada'] = masa;
+        n++;
+      }
+    });
+    if (n) fb_('patch', kemas);
+    var m = maklumatUnit_();
+    m.mesej = (gabung ? 'Unit ' + L + ' digabungkan ke dalam ' + B : 'Unit ' + L + ' dinamakan semula kepada ' + B) +
+      '. ' + n + ' program dikemas kini.';
+    return m;
+  });
+}
+
+function buangUnit(token, nama) {
+  wajibLogMasuk_(token);
+  var n = normUnit_(nama);
+  return kunciUnit_(function () {
+    var p = fb_('get') || {};
+    var c = kiraUnit_(p)[n] || 0;
+    if (c) throw new Error('Unit ' + n + ' masih digunakan oleh ' + c + ' program. Namakan semula atau gabungkan dengan unit lain dahulu.');
+    var l = senaraiUnit_(p);
+    if (l.indexOf(n) < 0) throw new Error('Unit ' + n + ' tiada lagi. Muat semula halaman.');
+    simpanUnit_(l.filter(function (x) { return x !== n; }));
+    var m = maklumatUnit_();
+    m.mesej = 'Unit ' + n + ' dibuang.';
+    return m;
+  });
 }
