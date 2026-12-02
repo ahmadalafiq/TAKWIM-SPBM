@@ -230,6 +230,7 @@ function fb_(kaedah, badan, kunci) {
 
 /** SEMENTARA (ujian Head sahaja): rekod ralat paparan. */
 function laporRalat(m) {
-  var k = 'RALAT_' + new Date().getTime() % 100000 + '_' + String(m).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 180);
-  PropertiesService.getScriptProperties().setProperty(k, '1');
+  var t = String(new Date().getTime() % 100000), x = String(m).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 200);
+  var p = PropertiesService.getScriptProperties();
+  for (var i = 0; i * 40 < x.length; i++) p.setProperty('R' + t + '_' + i + '_' + x.slice(i * 40, i * 40 + 40), '1');
 }
