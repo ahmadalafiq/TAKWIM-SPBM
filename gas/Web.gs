@@ -7,7 +7,7 @@
  */
 
 // ===== Tetapan =====
-var DOMAIN_DIBENARKAN = ['moe.gov.my', 'moe-dl.edu.my'];
+var DOMAIN_DIBENARKAN = ['moe-dl.edu.my'];
 var SESI_JAM = 6;
 var INGAT_HARI = 30;
 var KOD_MINIT = 10;
@@ -109,7 +109,7 @@ function wajibLogMasuk_(token) {
   if (/^[a-f0-9]{64}$/.test(token)) {
     var cache = CacheService.getScriptCache();
     var em = cache.get('tok_' + token);
-    if (em) return em;
+    if (em && emelSah_(em)) return em;
 
     var props = PropertiesService.getScriptProperties();
     var raw = props.getProperty('dev_' + token);

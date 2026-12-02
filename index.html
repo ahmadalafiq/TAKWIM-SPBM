@@ -139,7 +139,7 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 <body>
 <section class="lg" id="login" hidden aria-labelledby="lgT">
   <div class="lgc">
-    <div><h1 id="lgT">Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis. Log masuk dengan emel rasmi @moe-dl.edu.my atau @moe.gov.my.</p></div>
+    <div><h1 id="lgT">Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis. Log masuk dengan emel rasmi @moe-dl.edu.my.</p></div>
     <div class="lerr" id="lErr" role="alert" hidden></div>
     <form id="fEmel">
       <label class="fl">Emel rasmi<input type="email" id="lEmel" autocomplete="email" required placeholder="nama@moe-dl.edu.my"></label>
@@ -269,11 +269,11 @@ function masuk(u){
   $('out').onclick=logKeluarUI;
   setView(view);load();
 }
-const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel @moe-dl.edu.my atau @moe.gov.my dibenarkan.':m;
+const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel @moe-dl.edu.my dibenarkan.':m;
 async function hantarKodUI(ev){
   ev.preventDefault();lErr('');
   const em=$('lEmel').value.trim().toLowerCase();
-  if(!/@(moe-dl\.edu\.my|moe\.gov\.my)$/.test(em))return lErr('Akses ditolak. Hanya emel @moe-dl.edu.my atau @moe.gov.my dibenarkan.');
+  if(!/@moe-dl\.edu\.my$/.test(em))return lErr('Akses ditolak. Hanya emel @moe-dl.edu.my dibenarkan.');
   const b=$('bHantar'),t=b.textContent;b.disabled=true;b.textContent='Menghantar...';
   try{
     await api('mintaKod',[em]);lEmel=em;
