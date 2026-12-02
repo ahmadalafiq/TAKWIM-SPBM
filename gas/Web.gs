@@ -227,3 +227,8 @@ function fb_(kaedah, badan, kunci) {
   }
   return JSON.parse(res.getContentText() || 'null');
 }
+
+/** SEMENTARA (ujian Head sahaja): rekod ralat paparan. */
+function laporRalat(m) {
+  PropertiesService.getScriptProperties().setProperty('RALAT_WEB', String(m).slice(0, 400) + ' | ' + new Date().toISOString());
+}

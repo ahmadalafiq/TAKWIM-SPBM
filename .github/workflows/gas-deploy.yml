@@ -8,6 +8,11 @@ on:
       - 'gas/**'
       - '.github/workflows/gas-deploy.yml'
   workflow_dispatch:
+    inputs:
+      hanya_head:
+        description: 'Hantar ke Head sahaja (ujian), jangan kemas kini deployment web app'
+        type: boolean
+        default: false
 
 concurrency:
   group: gas-deploy
@@ -72,8 +77,12 @@ jobs:
         if: steps.sedia.outputs.jalan == 'true'
         run: npx -y @google/clasp@2.4.2 push -f
 
-      - name: Kemas kini deployment web app
+      - name: Senarai deployment
         if: steps.sedia.outputs.jalan == 'true'
+        run: npx -y @google/clasp@2.4.2 deployments | grep -i head || true
+
+      - name: Kemas kini deployment web app
+        if: steps.sedia.outputs.jalan == 'true' && inputs.hanya_head != true
         env:
           DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: |
