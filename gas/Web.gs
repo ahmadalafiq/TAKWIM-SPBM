@@ -191,7 +191,7 @@ function tambahProgram_(rec, email) {
   return { key: r && r.name };
 }
 
-function sahkanRekod_(rec) {
+function sahkanRekod_(rec, units) {
   rec = rec || {};
   var t = function (s, max) { return String(s == null ? '' : s).trim().slice(0, max); };
   var d = {
@@ -201,7 +201,7 @@ function sahkanRekod_(rec) {
   var tarikh = /^\d{4}-\d{2}-\d{2}$/;
   if (!d.program || !d.unit || !d.tempat || !d.pic) throw new Error('Sila lengkapkan semua medan.');
   d.unit = normUnit_(d.unit);
-  if (senaraiUnit_().indexOf(d.unit) < 0) throw new Error('Unit "' + d.unit + '" tiada dalam senarai. Tambah unit itu dahulu melalui Urus unit.');
+  if ((units || senaraiUnit_()).indexOf(d.unit) < 0) throw new Error('Unit "' + d.unit + '" tiada dalam senarai. Tambah unit itu dahulu melalui Urus unit.');
   if (!tarikh.test(d.tarikh_mula) || !tarikh.test(d.tarikh_tamat)) throw new Error('Format tarikh tidak sah.');
   if (d.tarikh_tamat < d.tarikh_mula) throw new Error('Tarikh tamat tidak boleh lebih awal daripada tarikh mula.');
   return d;
@@ -348,4 +348,134 @@ function buangUnit(token, nama) {
     m.mesej = 'Unit ' + n + ' dibuang.';
     return m;
   });
+}
+
+// ===== Import program dari Excel/CSV (log setiap import di Firebase: takwim_import) =====
+var IMPORT_PATH = 'takwim_import';
+var IMPORT_MAKS = 500;
+var AKSARA_KUNCI = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+var KUNCI_SAH = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Kunci gaya Firebase push (20 aksara, tertib ikut masa kemudian ikut nombor baris). */
+function kunciBaru_(t, i) {
+  var s = '', k, r = Utilities.getUuid().replace(/-/g, '');
+  for (k = 0; k < 8; k++) { s = AKSARA_KUNCI.charAt(t % 64) + s; t = Math.floor(t / 64); }
+  for (k = 2; k >= 0; k--) s += AKSARA_KUNCI.charAt(Math.floor(i / Math.pow(64, k)) % 64);
+  for (k = 0; k < 9; k++) s += AKSARA_KUNCI.charAt(parseInt(r.substr(k * 2, 2), 16) % 64);
+  return s;
+}
+
+/**
+ * Simpan banyak program sekali gus. rows: [{program, unit, tempat, tarikh_mula, tarikh_tamat, pic, baris, kemaskini?}]
+ * kemaskini = kunci program sedia ada yang mahu dikemas kini (pendua). Semua atau tiada: jika satu baris
+ * tidak sah, tiada apa-apa disimpan.
+ */
+function importProgram(token, rows, fail) {
+  var email = wajibLogMasuk_(token);
+  if (!Array.isArray(rows) || !rows.length) throw new Error('Tiada baris untuk diimport.');
+  if (rows.length > IMPORT_MAKS) throw new Error('Maksimum ' + IMPORT_MAKS + ' baris bagi setiap import.');
+  return kunciUnit_(function () {
+    var p = fb_('get') || {};
+    var units = senaraiUnit_(p);
+    var t = Date.now(), masa = new Date(t).toISOString(), id = kunciBaru_(t, 0);
+    var up = {}, baru = [], lama = {}, ralat = [];
+    rows.forEach(function (r, i) {
+      var label = 'Baris ' + ((r && r.baris) || i + 1) + ': ', d;
+      try { d = sahkanRekod_(r, units); } catch (e) { ralat.push(label + e.message); return; }
+      var k = String((r && r.kemaskini) || '');
+      if (k) {
+        if (!KUNCI_SAH.test(k) || !p[k]) { ralat.push(label + 'program asal untuk dikemas kini sudah tiada.'); return; }
+        if (lama[k]) { ralat.push(label + 'program yang sama dikemas kini dua kali.'); return; }
+        lama[k] = p[k];
+        Object.keys(d).forEach(function (f) { up[FIREBASE_PATH + '/' + k + '/' + f] = d[f]; });
+        up[FIREBASE_PATH + '/' + k + '/dikemaskini_oleh'] = email;
+        up[FIREBASE_PATH + '/' + k + '/dikemaskini_pada'] = masa;
+      } else {
+        var key = kunciBaru_(t, i + 1);
+        d.direkod_oleh = email; d.direkod_pada = masa;
+        d.import_id = id; d.import_oleh = email; d.import_pada = masa;
+        up[FIREBASE_PATH + '/' + key] = d;
+        baru.push(key);
+      }
+    });
+    if (ralat.length) {
+      throw new Error('Tiada program disimpan. ' + ralat.slice(0, 5).join(' ') +
+        (ralat.length > 5 ? ' (dan ' + (ralat.length - 5) + ' ralat lagi)' : ''));
+    }
+    up[IMPORT_PATH + '/' + id] = {
+      oleh: email, pada: masa, fail: String(fail || '').slice(0, 200),
+      n_baru: baru.length, n_kemas: Object.keys(lama).length,
+      baru: baru.length ? baru : null, lama: Object.keys(lama).length ? lama : null
+    };
+    fbLaluan_('', 'patch', up); // satu tulisan atomik: program + log import
+    return { id: id, baru: baru.length, kemas: Object.keys(lama).length };
+  });
+}
+
+/** Senarai import terkini (20), dengan bilangan program import yang masih ada. */
+function senaraiImport(token) {
+  wajibLogMasuk_(token);
+  var L = fbLaluan_(IMPORT_PATH, 'get') || {}, p = fb_('get') || {};
+  return Object.keys(L).sort().reverse().slice(0, 20).map(function (id) {
+    var x = L[id] || {};
+    return {
+      id: id, oleh: x.oleh || '', pada: x.pada || '', fail: x.fail || '',
+      n_baru: x.n_baru || 0, n_kemas: x.n_kemas || 0,
+      ada: (x.baru || []).filter(function (k) { return !!p[k]; }).length,
+      dibatal_oleh: x.dibatal_oleh || '', dibatal_pada: x.dibatal_pada || ''
+    };
+  });
+}
+
+/** Batal satu import: padam program baharu daripadanya dan pulihkan program yang dikemas kini. */
+function batalImport(token, id) {
+  var email = wajibLogMasuk_(token);
+  id = String(id || '');
+  if (!KUNCI_SAH.test(id)) throw new Error('Rujukan import tidak sah.');
+  return kunciUnit_(function () {
+    var log = fbLaluan_(IMPORT_PATH + '/' + id, 'get');
+    if (!log) throw new Error('Import ini tiada lagi. Muat semula halaman.');
+    if (log.dibatal_pada) throw new Error('Import ini sudah dibatalkan oleh ' + log.dibatal_oleh + '.');
+    var p = fb_('get') || {}, up = {}, padam = [], pulih = 0, masa = new Date().toISOString();
+    (log.baru || []).forEach(function (k) {
+      if (p[k]) { up[FIREBASE_PATH + '/' + k] = null; padam.push(k); }
+    });
+    Object.keys(log.lama || {}).forEach(function (k) {
+      if (!p[k]) return;
+      var o = JSON.parse(JSON.stringify(log.lama[k]));
+      o.dikemaskini_oleh = email; o.dikemaskini_pada = masa;
+      up[FIREBASE_PATH + '/' + k] = o;
+      pulih++;
+    });
+    up[IMPORT_PATH + '/' + id + '/dibatal_oleh'] = email;
+    up[IMPORT_PATH + '/' + id + '/dibatal_pada'] = masa;
+    fbLaluan_('', 'patch', up);
+    var sheet = buangBarisSheet_(padam);
+    return { padam: padam.length, pulih: pulih, sheet: sheet };
+  });
+}
+
+/** Buang baris Sheet "Responses" yang memegang kunci Firebase yang dipadam (lajur J). */
+function buangBarisSheet_(keys) {
+  if (!keys.length) return 0;
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var last = sh.getLastRow();
+    if (last < BARIS_MULA_DATA) return 0;
+    var v = sh.getRange(BARIS_MULA_DATA, COL.FIREBASE_KEY, last - BARIS_MULA_DATA + 1, 1).getValues();
+    var set = {}, n = 0, i = v.length - 1;
+    keys.forEach(function (k) { set[k] = 1; });
+    while (i >= 0) {
+      if (!set[v[i][0]]) { i--; continue; }
+      var j = i;
+      while (j - 1 >= 0 && set[v[j - 1][0]]) j--;
+      sh.deleteRows(BARIS_MULA_DATA + j, i - j + 1);
+      n += i - j + 1;
+      i = j - 1;
+    }
+    return n;
+  } catch (e) {
+    console.warn('Baris Sheet tidak dapat dibuang: ' + e.message);
+    return -1;
+  }
 }

@@ -235,6 +235,60 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .sah div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:640px){.sm{grid-template-columns:1fr}.f{grid-template-columns:1fr;padding:14px}}
 .ub{padding:16px 20px 20px;display:grid;gap:12px}.ua{display:flex;gap:8px}.ua input,.ur input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.un{margin:0;font-size:.78rem;color:var(--mute)}.ul{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px}.ur{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.ur:last-child{border-bottom:0}.ur b{flex:1;font-size:.88rem;word-break:break-word}.ur small{color:var(--mute);white-space:nowrap}.ur .lnk{font-size:.8rem}
+/* ===== Import Excel/CSV ===== */
+dialog#dlgI{width:min(1240px,98vw);max-height:94vh}
+#dlgI[open]{display:flex;flex-direction:column}
+.ib{padding:16px 20px;overflow:auto;flex:1;display:grid;gap:14px;align-content:start}
+.il{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.9rem}
+.il li b{font-weight:600}
+.il .btn{margin-left:6px;padding:5px 12px;font-size:.85rem}
+.drop{display:grid;place-items:center;gap:6px;border:2px dashed #cfd4dc;border-radius:12px;padding:28px 16px;text-align:center;color:var(--mute);cursor:pointer;background:#fafafb}
+.drop:hover,.drop.on{border-color:var(--red);background:#fdf6f5;color:var(--ink)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop b{color:var(--ink);font-size:.95rem}.drop u{color:var(--red);font-weight:600}
+.isej h3{margin:4px 0 8px;font-size:.92rem}
+.isej .ur{flex-wrap:wrap}.isej .ur b{min-width:200px}.isej .ur small{white-space:normal}
+.ibar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.85rem}
+.ibar select{border:1px solid #cfd4dc;border-radius:8px;padding:6px 8px;background:#fff}
+.ibar .fn{font-weight:600;overflow-wrap:anywhere}
+.isum{display:flex;flex-wrap:wrap;gap:6px}
+.isum span{font-size:.76rem;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--nb);color:var(--n)}
+.isum .g{background:var(--gb);color:var(--g)}.isum .r{background:#fdecea;color:var(--red-d)}.isum .b{background:var(--bb);color:var(--b)}.isum .w{background:#fff4e0;color:#8a5300}
+.ifl{display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto}
+.ifill{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.8rem}
+.ifill>b{align-self:center;margin-right:4px}
+.ifill label{display:grid;gap:2px;color:var(--mute);font-weight:500}
+.ifill select,.ifill input{border:1px solid #cfd4dc;border-radius:8px;padding:6px 8px;background:#fff;min-width:150px;font-size:.85rem}
+.ifill .btn{padding:6px 14px;font-size:.85rem}
+.itw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:58vh}
+.it{border-collapse:collapse;width:100%;min-width:1200px;font-size:.84rem}
+.it td:nth-child(2){min-width:230px}.it td:nth-child(3){min-width:160px}.it td:nth-child(7){min-width:190px}
+.it th{position:sticky;top:0;z-index:2;background:#fafafb;text-align:left;font-size:.74rem;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+.it td{padding:5px 4px;border-bottom:1px solid #eef0f3;vertical-align:top}
+.it tr>td:first-child{border-left:4px solid transparent;color:var(--mute);font-size:.74rem;text-align:center;padding-top:12px}
+.it input,.it select{width:100%;border:1px solid #d9dde3;border-radius:6px;padding:6px 7px;background:#fff;font-size:.84rem;min-height:34px}
+.it input[type=date]{min-width:130px}
+.it .bad{border-color:#e5928b;background:#fff7f6}
+.it tr.r-ralat>td:first-child{border-left-color:var(--red)}
+.it tr.r-dup>td:first-child{border-left-color:var(--b)}
+.it tr.r-w>td:first-child{border-left-color:#d98b00}
+.it tr.r-ok>td:first-child{border-left-color:var(--g)}
+.it tr.r-skip td:not(.ist){opacity:.5}
+.it.hanya tr.r-ok,.it.hanya tr.r-skip{display:none}
+.ist{min-width:230px;max-width:300px;font-size:.78rem}
+.ist ul{margin:3px 0 0;padding-left:16px;display:grid;gap:2px}
+.ist .er{color:var(--red-d)}.ist .er>b{display:block}
+.ist .du{color:var(--b);display:grid;gap:4px}.ist .du select{min-height:30px;padding:3px 6px;font-size:.78rem}
+.ist details{color:#8a5300;margin-top:4px}.ist summary{cursor:pointer;font-weight:600}
+.ist details li{color:var(--ink)}.ist details small{color:var(--mute)}
+.ist .lnk{font-size:.76rem;padding:0 2px}
+.ix{border:1px solid var(--line);background:#fff;border-radius:6px;width:32px;height:32px;cursor:pointer;color:var(--mute);font-size:1.1rem;line-height:1}
+.ix:hover{color:var(--red);border-color:var(--red)}
+#iKaki{align-items:center}
+#iRing{flex:1;font-size:.84rem;color:var(--mute);min-width:200px}
+.isah{background:#fff6e6;border:1px solid #f3d39b;border-radius:8px;padding:8px 12px;font-size:.85rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.isah p{margin:0;flex:1;min-width:220px}
+@media(max-width:640px){.ib{padding:12px}.ifl{margin-left:0}.ifill label{flex:1 1 140px}.ifill select,.ifill input{min-width:0;width:100%}#iKaki .btn{flex:1}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;font-size:.9rem;z-index:60;max-width:92vw;display:none}
 #toast.err{background:var(--red-d)}
 
@@ -283,6 +337,7 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
     <button data-v="kalendar" title="Kalendar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Kalendar</span></button>
     <div class="sh">Alat</div>
     <button id="unitB" title="Urus unit"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="8" cy="7" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="10" cy="17" r="1.5"/></svg><span>Urus unit</span></button>
+    <button id="imp" title="Import dari Excel / CSV"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span>Import Excel / CSV</span></button>
     <button id="xls" title="Muat turun Excel"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Muat turun Excel</span></button>
     <button id="ref" title="Muat semula"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span>Muat semula</span></button>
   </nav>
@@ -381,6 +436,33 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
     <form id="fUB" class="ua"><input id="uBaru" maxlength="100" required placeholder="Nama unit baharu" aria-label="Nama unit baharu"><button class="btn p">Tambah</button></form>
     <p class="un">Menukar nama unit akan mengemas kini semua program unit itu. Tukar kepada nama unit lain yang sedia ada untuk menggabungkan kedua-duanya. Unit yang masih digunakan tidak boleh dibuang.</p>
     <div id="uList" class="ul"></div>
+  </div>
+</dialog>
+<dialog id="dlgI" aria-labelledby="iT">
+  <div class="dh"><h2 id="iT">Import program dari Excel / CSV</h2><button class="lnk" type="button" id="xI">Tutup</button></div>
+  <div class="ib" id="iMula">
+    <ol class="il">
+      <li><b>Muat turun templat</b> dan isi satu program bagi setiap baris.<button class="btn" type="button" id="iTpl">Muat turun templat</button></li>
+      <li><b>Pilih fail</b> .xlsx, .xls atau .csv. Fail Excel yang dimuat turun dari takwim ini dan Sheet Responses juga boleh dibaca.</li>
+      <li><b>Semak pratonton.</b> Betulkan atau buang baris bertanda merah, pilih tindakan bagi program yang sudah ada, kemudian simpan.</li>
+    </ol>
+    <label class="drop" id="iDrop"><input type="file" id="iFail" accept=".xlsx,.xls,.csv"><b>Seret fail ke sini</b><span>atau <u>pilih fail</u> dari komputer</span></label>
+    <div class="isej" id="iSej"></div>
+  </div>
+  <div class="ib" id="iPra" hidden>
+    <div class="ibar"><span class="fn" id="iFn"></span><label id="iShL" hidden>Sheet <select id="iSh"></select></label><span class="isum" id="iSum"></span><label class="ifl"><input type="checkbox" id="iHanya"> Tunjuk baris yang perlu perhatian sahaja</label></div>
+    <div class="ifill"><b>Isi medan kosong sekali gus:</b>
+      <label>Unit<select id="iFU"></select></label>
+      <label>PIC<select id="iFP"></select></label>
+      <label>Tempat<input id="iFT" placeholder="Contoh: PPD Subis"></label>
+      <button class="btn" type="button" id="iFG">Isi</button>
+    </div>
+    <div class="itw"><table class="it" id="iTab"><thead><tr><th>Baris</th><th>Nama program</th><th>Unit</th><th>Tempat</th><th>Tarikh mula</th><th>Tarikh tamat</th><th>PIC (pisahkan dengan koma)</th><th>Status</th><th></th></tr></thead><tbody id="iBody"></tbody></table></div>
+    <datalist id="iPicL"></datalist>
+  </div>
+  <div class="hf" id="iKaki" hidden>
+    <div class="isah" id="iSah" hidden><p id="iSahT"></p><button type="button" class="btn" id="iSahX">Semak dahulu</button><button type="button" class="btn p" id="iSahY">Simpan juga</button></div>
+    <button class="btn" type="button" id="iBalik">Pilih fail lain</button><span id="iRing"></span><button class="btn p" type="button" id="iSimpan">Simpan</button>
   </div>
 </dialog>
 <div id="toast" role="status"></div>
@@ -526,7 +608,7 @@ function kad(r){
     <div class="pg">${esc(tc(r.program))}</div>
     ${r._ok&&r._e>r._s?`<div class="sub">${esc(julat(r))}</div>`:''}
     ${r.tempat?`<div class="sub tp">${esc(tc(r.tempat))}</div>`:''}
-    <div class="ft">${tunjukUnit&&r.unit?`<span class="tag">${esc(r.unit)}</span>`:''}<span class="pics">${r.pic.map(x=>`<span>${esc(nm(x))}</span>`).join('')}</span><button class="ed" data-k="${esc(r.key)}">Edit</button></div>
+    <div class="ft">${tunjukUnit&&r.unit?`<span class="tag">${esc(r.unit)}</span>`:''}${r._r.import_id?`<span class="tag" title="${esc('Diimport oleh '+(r._r.import_oleh||'')+' pada '+masaS(r._r.import_pada))}">Import</span>`:''}<span class="pics">${r.pic.map(x=>`<span>${esc(nm(x))}</span>`).join('')}</span><button class="ed" data-k="${esc(r.key)}">Edit</button></div>
   </div>`;
 }
 function tarikhBlok(t){
@@ -798,6 +880,250 @@ async function muatTurunExcel(){
   finally{b.disabled=false;sp.textContent=t}
 }
 
+// ===== Import program dari Excel / CSV =====
+const masaS=s=>{const d=new Date(s||'');return isNaN(d)?'':d.toLocaleString('ms-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const normP=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const IMAKS=500;
+let IM=null,iSejL=[],iBatal=null;
+const BLN3={jan:1,feb:2,mac:3,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,ogo:8,aug:8,sep:9,okt:10,oct:10,nov:11,dis:12,dec:12};
+function tkhSah(y,m,d){y=+y;m=+m;d=+d;if(y<100)y+=2000;const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d&&y>1990&&y<2100?ymdS(t):''}
+const blnNo=w=>BLN3[String(w||'').toLowerCase().slice(0,3)]||0;
+// Pulangkan [mula, tamat] dalam yyyy-mm-dd. Terima nombor siri Excel, 2026-03-12, 12/03/2026, 12 Mac 2026 dan julat 12-14 Mac 2026.
+function bacaTkh(v){
+  if(v==null||v==='')return['',''];
+  if(typeof v==='number'){if(v<20000||v>80000)return['',''];const d=new Date(Math.round((v-25569)*DAY));const s=tkhSah(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());return[s,'']}
+  if(v instanceof Date)return[isNaN(v)?'':ymdS(v),''];
+  let s=String(v).trim().replace(/^[\p{L}]+,\s*/u,'').replace(/\s+/g,' '),m;
+  if((m=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/.exec(s)))return[tkhSah(m[1],m[2],m[3]),''];
+  if((m=/^(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})$/.exec(s)))return[tkhSah(m[3],m[2],m[1]),''];
+  if((m=/^(\d{1,2})(?:hb)? ?([\p{L}]+)\.? ?,? ?(\d{4})$/u.exec(s)))return[tkhSah(m[3],blnNo(m[2]),m[1]),''];
+  if((m=/^(\d{1,2}) ?[-–] ?(\d{1,2}) ([\p{L}]+)\.? ?,? ?(\d{4})$/u.exec(s))){const b=blnNo(m[3]);return[tkhSah(m[4],b,m[1]),tkhSah(m[4],b,m[2])]}
+  if((m=/^(\d{1,2}) ([\p{L}]+) ?[-–] ?(\d{1,2}) ([\p{L}]+)\.? ?,? ?(\d{4})$/u.exec(s)))return[tkhSah(m[5],blnNo(m[2]),m[1]),tkhSah(m[5],blnNo(m[4]),m[3])];
+  return['',''];
+}
+const tkhAsal=v=>typeof v==='number'?String(v):String(v==null?'':v).trim();
+function cariUnit(s){
+  const n=String(s||'').trim().replace(/\s+/g,' ').toUpperCase();if(!n)return'';
+  if(UNITS.includes(n))return n;
+  const b=x=>x.replace(/^UNIT /,'');return UNITS.find(u=>b(u)===b(n))||n;
+}
+function cariPic(s){
+  return[...new Set(String(s||'').split(/[,;\n]| \/ | & /).map(x=>x.trim().replace(/\s+/g,' ').toUpperCase()).filter(Boolean).map(t=>
+    PICS.find(p=>p===t||p.startsWith(t+' ')||t.startsWith(p.split(' ').slice(0,2).join(' ')))||t))];
+}
+// Kenal pasti lajur berdasarkan tajuk
+const LAJUR=[['tamat',/tamat|akhir|hingga|^end/],['mula',/mula|^tarikh|^start|^date/],['program',/program|aktiviti|^perkara|^acara/],['unit',/^unit|^bahagian|^sektor/],['tempat',/tempat|lokasi|^venue/],['pic',/^pic|pegawai|penyelaras|urus ?setia/]];
+function petaTajuk(row){
+  const p={};(row||[]).forEach((c,i)=>{const h=String(c==null?'':c).toLowerCase().replace(/\s+/g,' ').trim();if(!h)return;
+    const f=LAJUR.find(([k,re])=>p[k]==null&&re.test(h));if(f)p[f[0]]=i});
+  return p.program!=null&&p.mula!=null?p:null;
+}
+function bacaSheet(X,ws,nama){
+  const A=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  for(let h=0;h<Math.min(15,A.length);h++){
+    const p=petaTajuk(A[h]);if(!p)continue;
+    const unitSheet=p.unit==null?cariUnit(nama):'',rows=[];
+    for(let i=h+1;i<A.length;i++){
+      const R=A[i],g=k=>p[k]==null?'':R[p[k]];
+      if(!R.some(c=>String(c).trim()))continue;
+      const[m1,m2]=bacaTkh(g('mula')),[t1]=bacaTkh(g('tamat'));
+      rows.push({baris:i+1,sheet:nama,program:String(g('program')).trim(),unit:p.unit==null?(UNITS.includes(unitSheet)?unitSheet:''):cariUnit(g('unit')),
+        tempat:String(g('tempat')).trim(),mula:m1,tamat:t1||m2||'',mulaAsal:tkhAsal(g('mula')),tamatAsal:tkhAsal(g('tamat')),pic:cariPic(g('pic')),pilih:'langkau'});
+    }
+    return rows;
+  }
+  return null;
+}
+function bacaFail(f){
+  return new Promise((ok,no)=>{const r=new FileReader(),csv=/\.csv$/i.test(f.name);r.onload=()=>ok({data:r.result,csv});r.onerror=()=>no(new Error('Fail tidak dapat dibaca.'));csv?r.readAsText(f):r.readAsArrayBuffer(f)});
+}
+async function terimaFail(f){
+  if(!f)return;
+  if(!/\.(xlsx|xls|csv)$/i.test(f.name))return toast('Hanya fail .xlsx, .xls atau .csv diterima.',false);
+  const dz=$('iDrop'),t=dz.querySelector('b').textContent;dz.querySelector('b').textContent='Membaca '+f.name+'...';
+  try{
+    const X=await muatXLSX(),{data,csv}=await bacaFail(f);
+    const wb=X.read(data,csv?{type:'string',raw:true}:{type:'array'});
+    const S=[];wb.SheetNames.forEach(n=>{if(/^(panduan|rumusan|takwim 3 lajur)$/i.test(n.trim()))return;const r=bacaSheet(X,wb.Sheets[n],n);if(r&&r.length)S.push({n,rows:r})});
+    if(!S.length)throw new Error('Tiada baris program dijumpai. Pastikan baris tajuk ada lajur "Program" dan "Tarikh Mula" (guna templat).');
+    IM={fail:f.name,S,sh:S.length>1&&S.reduce((n,x)=>n+x.rows.length,0)<=IMAKS?'*':S[0].n,sah:false};
+    pilihSheet();
+  }catch(e){toast(e.message,false)}
+  finally{dz.querySelector('b').textContent=t;$('iFail').value=''}
+}
+function pilihSheet(){
+  const rows=IM.sh==='*'?IM.S.flatMap(s=>s.rows):IM.S.find(s=>s.n===IM.sh).rows;
+  if(rows.length>IMAKS)return toast('Fail ini ada '+rows.length+' baris. Maksimum '+IMAKS+' baris bagi setiap import; pecahkan kepada beberapa fail.',false);
+  IM.rows=rows.map(r=>({...r,pic:[...r.pic]}));IM.sah=false;
+  $('iFn').textContent=IM.fail;
+  $('iShL').hidden=IM.S.length<2;
+  $('iSh').innerHTML=(IM.S.length>1?`<option value="*">Semua sheet (${IM.S.length})</option>`:'')+IM.S.map(s=>`<option value="${esc(s.n)}">${esc(s.n)} (${s.rows.length} baris)</option>`).join('');
+  $('iSh').value=IM.sh;
+  $('iMula').hidden=true;$('iPra').hidden=false;$('iKaki').hidden=false;$('iSah').hidden=true;
+  iRender();
+}
+const opsiUnit=u=>'<option value="">Pilih unit</option>'+(u&&!UNITS.includes(u)?`<option value="${esc(u)}">${esc(u)} (tiada dalam senarai)</option>`:'')+UNITS.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+function iRender(){
+  $('iFU').innerHTML='<option value="">Jangan ubah</option>'+UNITS.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('iFP').innerHTML='<option value="">Jangan ubah</option>'+PICS.map(x=>`<option value="${esc(x)}">${esc(nm(x))}</option>`).join('');
+  $('iPicL').innerHTML=PICS.map(x=>`<option value="${esc(nm(x))}">`).join('');
+  $('iBody').innerHTML=IM.rows.map((r,i)=>`<tr data-i="${i}"><td>${IM.sh==='*'?esc(r.sheet)+'<br>':''}${r.baris}</td>
+    <td><input data-f="program" value="${esc(r.program)}" aria-label="Nama program"></td>
+    <td><select data-f="unit" aria-label="Unit">${opsiUnit(r.unit)}</select></td>
+    <td><input data-f="tempat" value="${esc(r.tempat)}" aria-label="Tempat"></td>
+    <td><input type="date" data-f="mula" value="${esc(r.mula)}" aria-label="Tarikh mula"></td>
+    <td><input type="date" data-f="tamat" value="${esc(r.tamat)}" aria-label="Tarikh tamat"></td>
+    <td><input data-f="pic" value="${esc(r.pic.map(nm).join(', '))}" list="iPicL" aria-label="PIC"></td>
+    <td class="ist"></td>
+    <td><button type="button" class="ix" data-a="buang" title="Buang baris ini" aria-label="Buang baris ${r.baris}">&times;</button></td></tr>`).join('');
+  $('iBody').querySelectorAll('select[data-f=unit]').forEach((s,i)=>s.value=IM.rows[i].unit);
+  iSemak();
+}
+function iSemak(){
+  const kunci=(p,m,u)=>normP(p)+'|'+m+'|'+u;
+  const ada=new Map();all.forEach(x=>ada.set(kunci(x.program,(x._r.tarikh_mula||'').slice(0,10),x.unit),x));
+  const dlmFail=new Map();
+  IM.rows.forEach(r=>{
+    const E=[];
+    if(!r.program)E.push('Nama program kosong.');
+    if(!r.unit)E.push('Unit kosong.');else if(!UNITS.includes(r.unit))E.push({u:r.unit});
+    if(!r.tempat)E.push('Tempat kosong.');
+    if(!r.pic.length)E.push('PIC kosong.');
+    if(!r.mula)E.push(r.mulaAsal&&!r.mulaUbah?`Tarikh mula "${r.mulaAsal}" tidak dapat dibaca.`:'Tarikh mula kosong.');
+    if(!r.tamat&&r.tamatAsal&&!r.tamatUbah)E.push(`Tarikh tamat "${r.tamatAsal}" tidak dapat dibaca.`);
+    else if(r.mula&&r.tamat&&r.tamat<r.mula)E.push('Tarikh tamat lebih awal daripada tarikh mula.');
+    r.E=E;
+    const k=kunci(r.program,r.mula,r.unit);
+    r.dup=r.program&&r.mula&&ada.get(k)||null;r.dupF=null;
+    if(!r.dup&&r.program&&r.mula){if(dlmFail.has(k))r.dupF=dlmFail.get(k);else dlmFail.set(k,r)}
+    r.act=E.length?'ralat':r.dup?r.pilih:r.dupF?(r.pilih==='langkau'?'langkau':'baru'):'baru';
+    r.a=parseD(r.mula);r.b=Math.max(r.a,parseD(r.tamat||r.mula)||r.a);
+  });
+  const simpan=IM.rows.filter(r=>r.act==='baru'||r.act==='kemas');
+  simpan.forEach(r=>{
+    const skip=r.act==='kemas'?r.dup.key:null,L=lane(r.unit);
+    r.K=all.filter(x=>x._ok&&x.key!==skip&&x._s<=r.b&&x._e>=r.a).map(x=>({p:x.program,ln:x.ln,j:julat(x),u:x.unit}))
+      .concat(simpan.filter(y=>y!==r&&y.a<=r.b&&y.b>=r.a).map(y=>({p:y.program,ln:lane(y.unit),j:'baris '+y.baris+' fail ini',u:y.unit})));
+    r.KL=r.K.filter(x=>x.ln===L).length;
+  });
+  const n={baru:0,kemas:0,langkau:0,ralat:0,w:0};
+  $('iBody').querySelectorAll('tr').forEach(tr=>{
+    const r=IM.rows[+tr.dataset.i];n[r.act]++;
+    const w=(r.act==='baru'||r.act==='kemas')&&r.K.length;if(w)n.w++;
+    let h='';
+    if(r.act==='ralat')h=`<div class="er"><b>Perlu dibetulkan</b><ul>${r.E.map(e=>typeof e==='string'?`<li>${esc(e)}</li>`:`<li>Unit "${esc(e.u)}" tiada dalam senarai. <button type="button" class="lnk" data-a="unit">Tambah unit ini</button></li>`).join('')}</ul></div>`;
+    else if(r.dup)h=`<div class="du"><b>Sudah ada dalam takwim</b><select data-f="pilih" aria-label="Tindakan bagi program yang sudah ada"><option value="langkau">Langkau baris ini</option><option value="kemas">Kemas kini program sedia ada</option><option value="baru">Simpan sebagai program baharu</option></select></div>`;
+    else if(r.dupF)h=`<div class="du"><b>Sama dengan baris ${r.dupF.baris}</b><select data-f="pilih" aria-label="Tindakan bagi baris pendua"><option value="langkau">Langkau baris ini</option><option value="baru">Simpan juga</option></select></div>`;
+    else h='<span class="pill g">Sedia disimpan</span>';
+    if(w)h+=`<details><summary>Bertembung dengan ${r.K.length} aktiviti${r.KL?` (${r.KL} lajur sama)`:''}</summary><ul>${r.K.slice(0,8).map(x=>`<li><span class="lt ln-${x.ln}">${esc(LN[x.ln].s)}</span> ${esc(tc(x.p))} <small>${esc(x.j)}</small></li>`).join('')}${r.K.length>8?`<li><small>dan ${r.K.length-8} lagi</small></li>`:''}</ul></details>`;
+    tr.querySelector('.ist').innerHTML=h;
+    const sl=tr.querySelector('select[data-f=pilih]');if(sl)sl.value=r.dupF&&r.pilih==='kemas'?'langkau':r.pilih;
+    tr.className=r.act==='ralat'?'r-ralat':r.act==='langkau'?'r-skip':r.dup||r.dupF?'r-dup':w?'r-w':'r-ok';
+    const bad={program:!r.program,unit:!r.unit||!UNITS.includes(r.unit),tempat:!r.tempat,pic:!r.pic.length,mula:!r.mula,tamat:!!(r.mula&&r.tamat&&r.tamat<r.mula)||(!r.tamat&&!!r.tamatAsal&&!r.tamatUbah)};
+    tr.querySelectorAll('[data-f]').forEach(el=>el.classList.toggle('bad',!!bad[el.dataset.f]));
+  });
+  IM.n=n;
+  $('iSum').innerHTML=`<span>${IM.rows.length} baris</span>`+(n.baru?`<span class="g">${n.baru} baharu</span>`:'')+(n.kemas?`<span class="b">${n.kemas} kemas kini</span>`:'')+(n.langkau?`<span>${n.langkau} dilangkau</span>`:'')+(n.ralat?`<span class="r">${n.ralat} ralat</span>`:'')+(n.w?`<span class="w">${n.w} bertembung tarikh</span>`:'');
+  const tot=n.baru+n.kemas;
+  $('iRing').textContent=tot?(n.ralat?n.ralat+' baris ralat tidak akan disimpan. Betulkan atau buang baris itu dahulu jika mahu ia disimpan.':'Semua baris sedia.'):(n.ralat?'Betulkan baris bertanda merah sebelum menyimpan.':'Tiada baris untuk disimpan.');
+  $('iSimpan').disabled=!tot;
+  $('iSimpan').textContent=tot?'Simpan '+tot+' program':'Simpan';
+  IM.sah=false;$('iSah').hidden=true;
+}
+function iUbah(e){
+  const el=e.target,f=el.dataset.f,tr=el.closest('tr');if(!f||!tr)return;
+  const r=IM.rows[+tr.dataset.i],v=el.value.trim();
+  if(f==='pic'){r.pic=cariPic(v);el.value=r.pic.map(nm).join(', ')}
+  else if(f==='mula'){r.mula=v;r.mulaUbah=true;if(r.tamat&&r.tamat<v){r.tamat=v;tr.querySelector('[data-f=tamat]').value=v}}
+  else if(f==='tamat'){r.tamat=v;r.tamatUbah=true}
+  else r[f]=v;
+  iSemak();
+}
+function iKlik(e){
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const i=+b.closest('tr').dataset.i,r=IM.rows[i];
+  if(b.dataset.a==='buang'){IM.rows.splice(i,1);if(!IM.rows.length){iMulaSemula();return toast('Semua baris dibuang.')}iRender()}
+  else if(b.dataset.a==='unit'){b.disabled=true;api('tambahUnit',[r.unit]).then(m=>{terimaUnit(m);toast(m.mesej||'Unit ditambah.');iRender()}).catch(er=>{b.disabled=false;if(!er.sesi)toast(er.message,false)})}
+}
+function iIsi(){
+  const u=$('iFU').value,p=$('iFP').value,t=$('iFT').value.trim();
+  if(!u&&!p&&!t)return toast('Pilih unit, PIC atau tulis tempat dahulu.',false);
+  let n=0;IM.rows.forEach(r=>{let c=0;if(u&&(!r.unit||!UNITS.includes(r.unit))){r.unit=u;c=1}if(p&&!r.pic.length){r.pic=[p];c=1}if(t&&!r.tempat){r.tempat=t;c=1}n+=c});
+  iRender();toast(n?n+' baris diisi.':'Tiada medan kosong untuk diisi.');
+}
+async function iSimpan(){
+  const S=IM.rows.filter(r=>r.act==='baru'||r.act==='kemas');if(!S.length)return;
+  const w=S.filter(r=>r.K.length).length;
+  if(w&&!IM.sah){$('iSahT').innerHTML=`<b>${w} program bertembung tarikh</b> dengan aktiviti lain. Buka "Bertembung" pada setiap baris untuk melihatnya.`;$('iSah').hidden=false;$('iSahY').focus();return}
+  $('iSah').hidden=true;
+  const b=$('iSimpan'),t=b.textContent;b.disabled=true;b.textContent='Menyimpan...';
+  try{
+    const rows=S.map(r=>({program:r.program,unit:r.unit,tempat:r.tempat,tarikh_mula:r.mula,tarikh_tamat:r.tamat||r.mula,pic:r.pic.join(', '),baris:(IM.sh==='*'?r.sheet+' ':'')+r.baris,kemaskini:r.act==='kemas'?r.dup.key:''}));
+    const m=await api('importProgram',[rows,IM.fail]);
+    iMulaSemula();$('dlgI').close();
+    toast(`Import berjaya: ${m.baru} program baharu${m.kemas?', '+m.kemas+' dikemas kini':''}. Boleh dibatalkan melalui Import Excel / CSV.`);
+    load();
+  }catch(e){if(!e.sesi)toast(e.message,false)}
+  finally{b.disabled=false;b.textContent=t;IM&&(IM.sah=false)}
+}
+function iMulaSemula(){IM=null;$('iMula').hidden=false;$('iPra').hidden=true;$('iKaki').hidden=true;$('iBody').innerHTML='';muatSejarah()}
+async function muatSejarah(){
+  const el=$('iSej');
+  try{iSejL=(await api('senaraiImport'))||[];renderSejarah()}catch(e){if(!e.sesi)el.innerHTML=`<p class="un">Sejarah import tidak dapat dimuatkan: ${esc(e.message)}</p>`}
+}
+function renderSejarah(){
+  const el=$('iSej');
+  if(!iSejL.length){el.innerHTML='';return}
+  el.innerHTML='<h3>Import terdahulu</h3><div class="ul">'+iSejL.map((x,i)=>{
+    const st=x.dibatal_pada?`<small>Dibatalkan oleh ${esc(x.dibatal_oleh)}, ${esc(masaS(x.dibatal_pada))}</small>`
+      :iBatal===x.id?`<span class="un" style="flex-basis:100%">Padam ${x.ada} program daripada import ini${x.n_kemas?' dan pulihkan '+x.n_kemas+' program yang dikemas kini kepada nilai asal':''}? Program import yang telah diedit selepas itu juga akan dipadam.</span><button class="lnk" data-a="ya" data-i="${i}">Ya, batalkan import</button><button class="lnk" data-a="tidak">Jangan</button>`
+      :`<button class="lnk" data-a="batal" data-i="${i}">Batal import ini</button>`;
+    return `<div class="ur"><b>${esc(x.fail||'Import')}</b><small>${esc(x.oleh)} · ${esc(masaS(x.pada))} · ${x.n_baru} baharu${x.n_kemas?', '+x.n_kemas+' dikemas kini':''}${!x.dibatal_pada&&x.ada<x.n_baru?' ('+x.ada+' masih ada)':''}</small>${st}</div>`;
+  }).join('')+'</div>';
+}
+async function iSejKlik(e){
+  const b=e.target.closest('[data-a]');if(!b)return;const x=iSejL[+b.dataset.i],a=b.dataset.a;
+  if(a==='batal'){iBatal=x.id;renderSejarah()}
+  else if(a==='tidak'){iBatal=null;renderSejarah()}
+  else if(a==='ya'){b.disabled=true;
+    try{const m=await api('batalImport',[x.id]);iBatal=null;toast(`Import dibatalkan: ${m.padam} program dipadam${m.pulih?', '+m.pulih+' dipulihkan':''}.`+(m.sheet<0?' Baris dalam Sheet Responses perlu dibuang secara manual.':''));load();muatSejarah()}
+    catch(er){b.disabled=false;if(!er.sesi)toast(er.message,false)}}
+}
+async function muatTurunTemplat(){
+  const b=$('iTpl'),t=b.textContent;b.disabled=true;b.textContent='Menyediakan...';
+  try{
+    const X=await muatXLSX(),Y=new Date().getFullYear();
+    const siri=(y,m,d)=>({t:'n',v:Date.UTC(y,m-1,d)/DAY+25569,z:'dd/mm/yyyy'});
+    const ws=X.utils.aoa_to_sheet([['Program','Unit','Tempat','Tarikh Mula','Tarikh Tamat','PIC']]);
+    ws['!cols']=[{wch:46},{wch:22},{wch:30},{wch:14},{wch:14},{wch:46}];
+    const u1=UNITS.find(u=>lane(u)==='HEM')||UNITS[0]||'UNIT HEM',u2=UNITS.find(u=>lane(u)==='SUKAN')||UNITS[1]||u1;
+    const contoh=[['Mesyuarat Penyelarasan HEM Bil. 1',u1,'Bilik Mesyuarat Utama PPD Subis',[Y,1,12],[Y,1,12],nm(PICS[1]||'')],
+      ['Kejohanan Olahraga Peringkat Daerah',u2,'Stadium Mini Bekenu',[Y,3,9],[Y,3,11],[PICS[0],PICS[2]].filter(Boolean).map(nm).join(', ')]];
+    const g=[['PANDUAN MENGISI TEMPLAT IMPORT TAKWIM SPBM'],[],
+      ['1. Isi sheet "Program": satu program bagi setiap baris. Jangan ubah baris tajuk.'],
+      ['2. Tarikh boleh ditulis 12/03/'+Y+', '+Y+'-03-12 atau 12 Mac '+Y+'. Tarikh Tamat boleh dikosongkan bagi program sehari.'],
+      ['3. Unit mesti sama dengan senarai unit di bawah. Unit baharu boleh ditambah semasa pratonton.'],
+      ['4. Lebih daripada satu PIC: pisahkan dengan koma.'],
+      ['5. Simpan fail, kemudian buka takwim > Import Excel / CSV dan pilih fail ini. Semak pratonton sebelum menyimpan.'],
+      [],['CONTOH (jangan salin ke sheet Program)'],['Program','Unit','Tempat','Tarikh Mula','Tarikh Tamat','PIC']];
+    const c0=g.length;g.push(...contoh.map(c=>[c[0],c[1],c[2],'','',c[5]]),
+      [],['SENARAI UNIT','','','SENARAI PIC']);
+    const nU=Math.max(UNITS.length,PICS.length);for(let i=0;i<nU;i++)g.push([UNITS[i]||'','','',PICS[i]?nm(PICS[i]):'']);
+    const wg=X.utils.aoa_to_sheet(g);wg['!cols']=[{wch:46},{wch:22},{wch:30},{wch:40},{wch:14},{wch:46}];
+    contoh.forEach((c,i)=>{const r=c0+i;wg[X.utils.encode_cell({r,c:3})]=siri(...c[3]);wg[X.utils.encode_cell({r,c:4})]=siri(...c[4])});
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Program');X.utils.book_append_sheet(wb,wg,'Panduan');
+    X.writeFile(wb,'Templat_Import_Takwim_SPBM.xlsx');
+  }catch(e){toast(e.message,false)}
+  finally{b.disabled=false;b.textContent=t}
+}
+function bukaImport(){
+  if(!user)return tunjukLogin('');
+  tutupNav();iBatal=null;
+  if(!IM){$('iMula').hidden=false;$('iPra').hidden=true;$('iKaki').hidden=true}
+  else iRender();
+  $('dlgI').showModal();muatSejarah();
+}
+
 async function save(ev){
   ev.preventDefault();
   const mula=$('fMula').value,tamat=$('fTamat').value;
@@ -840,6 +1166,18 @@ function init(){
   $('cToday').onclick=()=>{const n=new Date();cy=n.getFullYear();cm=n.getMonth();sel=null;renderCal()};
   $('ref').onclick=()=>{tutupNav();load()};$('add').onclick=openAdd;$('xls').onclick=muatTurunExcel;$('unitB').onclick=bukaUnit;$('xU').onclick=()=>$('dlgU').close();
   $('out').onclick=()=>{tutupNav();logKeluarUI()};
+  $('imp').onclick=bukaImport;$('xI').onclick=()=>$('dlgI').close();$('iTpl').onclick=muatTurunTemplat;
+  $('iFail').onchange=e=>terimaFail(e.target.files[0]);
+  const dz=$('iDrop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+  ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+  dz.addEventListener('drop',e=>terimaFail(e.dataTransfer.files[0]));
+  $('iSh').onchange=e=>{IM.sh=e.target.value;pilihSheet()};
+  $('iHanya').onchange=e=>$('iTab').classList.toggle('hanya',e.target.checked);
+  $('iBody').addEventListener('change',iUbah);$('iBody').addEventListener('click',iKlik);
+  $('iFG').onclick=iIsi;$('iSimpan').onclick=iSimpan;$('iBalik').onclick=iMulaSemula;
+  $('iSahX').onclick=()=>{$('iSah').hidden=true;$('iHanya').checked=true;$('iTab').classList.add('hanya')};
+  $('iSahY').onclick=()=>{IM.sah=true;iSimpan()};
+  $('iSej').addEventListener('click',iSejKlik);
   $('fUB').onsubmit=async e=>{e.preventDefault();const b=e.submitter,v=$('uBaru').value;if(await opUnit('tambahUnit',[v],b))$('uBaru').value=''};
   $('uList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM')return;const u=UNITS[+b.closest('[data-i]').dataset.i],a=b.dataset.a;
     if(a==='edit'){uEdit=u;uBuang=null;renderUnit()}else if(a==='buang'){uBuang=u;uEdit=null;renderUnit()}else if(a==='batal'){uEdit=uBuang=null;renderUnit()}else if(a==='yaBuang')opUnit('buangUnit',[u],b)});
