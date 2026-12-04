@@ -97,20 +97,27 @@ function hadPermintaan_(em) {
   cache.put(rlKey, JSON.stringify(rl), Math.max(1, Math.round((rl.t0 + HAD_MINIT * 60000 - now) / 1000)));
 }
 
-/** Jana kod 6 digit, simpan dalam rekod dan emel kepada pengguna. */
+/**
+ * Jana kod 6 digit, simpan dalam rekod dan emel kepada pengguna.
+ * Kod juga dipaparkan kepada admin di Pengurusan Akaun (boleh dihantar melalui WhatsApp jika emel tidak sampai).
+ * Pulangkan true jika emel dihantar.
+ */
 function hantarKod_(rec) {
   var kod = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 1000000);
   while (kod.length < 6) kod = '0' + kod;
   rec.k = kod; rec.kx = Date.now() + KOD_JAM * 3600000; rec.kc = 0;
-  MailApp.sendEmail({
-    to: rec.e,
-    subject: 'Kod pengesahan ' + NAMA_SISTEM + ': ' + kod,
-    body: 'Permohonan akses anda ke ' + NAMA_SISTEM + ' telah diluluskan.\n\nKod pengesahan anda ialah ' + kod +
-      '.\n\nMasukkan kod ini SEKALI pada peranti yang anda gunakan semasa memohon. Kod sah selama ' + KOD_JAM +
-      ' jam. Selepas itu peranti tersebut diingat selama ' + INGAT_HARI + ' hari dan anda hanya perlu log masuk dengan emel.' +
-      '\n\nJangan kongsi kod ini dengan sesiapa. Jika anda tidak memohon akses, abaikan emel ini.',
-    name: NAMA_SISTEM
-  });
+  try {
+    MailApp.sendEmail({
+      to: rec.e,
+      subject: 'Kod pengesahan ' + NAMA_SISTEM + ': ' + kod,
+      body: 'Permohonan akses anda ke ' + NAMA_SISTEM + ' telah diluluskan.\n\nKod pengesahan anda ialah ' + kod +
+        '.\n\nMasukkan kod ini SEKALI pada peranti yang anda gunakan semasa memohon. Kod sah selama ' + KOD_JAM +
+        ' jam. Selepas itu peranti tersebut diingat selama ' + INGAT_HARI + ' hari dan anda hanya perlu log masuk dengan emel.' +
+        '\n\nJangan kongsi kod ini dengan sesiapa. Jika anda tidak memohon akses, abaikan emel ini.',
+      name: NAMA_SISTEM
+    });
+  } catch (e) { console.error('Emel kod kepada ' + rec.e + ' gagal: ' + e); return false; }
+  return true;
 }
 
 function maklumAdmin_(rec) {
@@ -181,7 +188,8 @@ function logMasuk(email, peranti, mohon, ua, semula) {
       ua: String(ua || '').slice(0, 80) };
     if (adalahAdmin_(em)) {                              // admin tidak perlu menunggu kelulusan
       rec.s = 'lulus'; rec.lt = now; rec.oleh = 'automatik (admin)';
-      hantarKod_(rec); simpanAkses_(h, rec);
+      if (!hantarKod_(rec)) throw new Error('Emel kod tidak dapat dihantar. Cuba lagi sebentar.');
+      simpanAkses_(h, rec);
       return { status: 'kod', email: em, kx: rec.kx, dihantar: true };
     }
     simpanAkses_(h, rec);
@@ -268,7 +276,9 @@ function senaraiAkaun_() {
   return Object.keys(all).map(function (h) {
     var r = all[h];
     return { id: r.id, e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
-      v: !!r.v, exp: r.exp || 0, tamat: !!(r.v && !(r.exp > now)), kodLuput: !!(r.s === 'lulus' && !r.v && !(r.kx > now)) };
+      v: !!r.v, exp: r.exp || 0, tamat: !!(r.v && !(r.exp > now)), kodLuput: !!(r.s === 'lulus' && !r.v && !(r.kx > now)),
+      // Kod dipaparkan kepada admin sahaja (senaraiAkaun dilindungi wajibAdmin_).
+      kod: r.s === 'lulus' && !r.v && r.kx > now ? r.k || '' : '', kx: r.kx || 0 };
   }).sort(function (a, b) { return b.t - a.t; });
 }
 
@@ -290,9 +300,11 @@ function lulusAkaun(token, id) {
     var f = cariAkaun_(id), rec = f.rec;
     if (rec.v) throw new Error(rec.e + ' sudah aktif pada peranti ini.');
     rec.s = 'lulus'; rec.lt = Date.now(); rec.oleh = admin; delete rec.dt;
-    hantarKod_(rec);
+    var ok = hantarKod_(rec);
     simpanAkses_(f.h, rec);
-    return { akaun: senaraiAkaun_(), mesej: 'Diluluskan. Kod 6 digit dihantar ke ' + rec.e + '.' };
+    return { akaun: senaraiAkaun_(), mesej: ok
+      ? 'Diluluskan. Kod ' + rec.k + ' dihantar ke ' + rec.e + '. Kod juga dipaparkan di sini.'
+      : 'Diluluskan, tetapi emel gagal. Hantar kod ' + rec.k + ' kepada pengguna melalui WhatsApp.' };
   });
 }
 

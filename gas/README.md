@@ -48,6 +48,8 @@ Aliran (kod dalam `gas/Web.gs`):
    admin, dan admin menerima emel makluman.
 2. Admin buka **Pengurusan Akaun** (bar sisi, hanya kelihatan kepada admin) dan tekan **Lulus** atau **Tolak**.
 3. Selepas lulus, kod 6 digit (sah 24 jam) dihantar ke emel pengguna. Pengguna masukkan kod itu sekali.
+   Kod yang sama dipaparkan kepada admin di Pengurusan Akaun (butang **Salin mesej**), supaya admin boleh
+   menghantarnya melalui WhatsApp jika emel tidak sampai. Jika emel gagal, kelulusan tetap disimpan.
 4. Peranti diingat 30 hari. Selepas log keluar, log masuk semula dengan emel sahaja.
 5. Emel yang sama pada peranti lain = permohonan baharu yang perlu diluluskan.
 6. Selepas 30 hari, pengguna perlu mohon akses semula.
