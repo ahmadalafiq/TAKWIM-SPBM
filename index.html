@@ -97,6 +97,11 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 .ld.sun .dd,.ld.sun .dw b{color:var(--red)}
 .ld.tdy{background:#fdf1f0;box-shadow:inset 3px 0 0 var(--red)}
 .nt{font-size:.7rem;color:var(--mute);font-weight:600}
+.lr.wk .ld{background:#f1f2f5}
+.lr.kos .ld{padding-top:7px;padding-bottom:7px}.lr.kos .dd{font-size:1.25rem}.lr.kos .lc{padding:4px 8px}
+.lr.kos .nt.tiada{color:#a0a6b1;font-weight:500}
+.cs{font-size:.74rem;color:var(--lt);background:var(--lb);border:1px dashed var(--lc);border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs small{color:var(--mute);font-size:.68rem}
 .lc{padding:8px;border-right:1px solid #eef0f3;display:grid;gap:6px;align-content:start;min-width:0}
 .lc:last-child{border-right:0}
 .lc.kosong{display:grid;place-items:center;color:#c3c8d0;font-size:.85rem}
@@ -121,6 +126,7 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
  .lh .ldh{display:none}.lh>div{padding:7px 6px;font-size:.74rem;justify-content:center}
  .lh .lf{display:none}.ls{display:inline}
  .lh .ln-LAIN{display:none}
+ .lr.kos .lc{display:none}.cs{font-size:.68rem;padding:1px 4px}
  .ld{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
  .dd{font-size:1.3rem;min-width:28px}.dw{display:flex;gap:6px;align-items:baseline}
  .lc{padding:5px 4px}
@@ -141,7 +147,7 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 .nv:hover{background:var(--nb)}
 .wd,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wd div{padding:7px 8px;font-size:.75rem;font-weight:600;color:var(--mute);background:#fafafb;border-bottom:1px solid var(--line)}
-.wd div:first-child{color:var(--red)}
+.wd div:last-child{color:var(--red)}
 .cd{min-height:clamp(104px,12vh,160px);border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;padding:4px 5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;border-top:0;border-left:0;text-align:left;font:inherit;color:inherit;min-width:0}
 .cd:nth-child(7n){border-right:0}
 .cd:hover{background:#fcf6f6}
@@ -325,7 +331,7 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
         <button class="nv" id="cToday">Hari ini</button>
         <button class="nv" id="cNext" aria-label="Bulan seterusnya">&#8250;</button>
       </div>
-      <div class="wd"><div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div></div>
+      <div class="wd"><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div><div>Ahd</div></div>
       <div class="gr" id="grid"></div>
     </section>
     <div class="agh"><h3 id="agT"></h3><small class="nt">Klik kotak tarikh untuk paparan hari</small></div>
@@ -345,7 +351,7 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
     <div class="w sm" id="semak">
       <div>
         <div class="mh"><button type="button" class="nv" id="mPrev" aria-label="Bulan sebelumnya">&#8249;</button><b id="mT"></b><button type="button" class="nv" id="mNext" aria-label="Bulan seterusnya">&#8250;</button></div>
-        <div class="mw"><div>A</div><div>I</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div></div>
+        <div class="mw"><div>I</div><div>S</div><div>R</div><div>K</div><div>J</div><div>S</div><div>A</div></div>
         <div class="mg" id="mGrid"></div>
         <div class="mlg"><span><i style="background:#fde9c8"></i>Ada aktiviti</span><span><i style="background:#f6c9c5"></i>Lajur unit sama</span><span><i style="background:var(--b)"></i>Pilihan anda</span></div>
       </div>
@@ -529,14 +535,15 @@ function tarikhBlok(t){
   return `<div class="dt"><span class="dd">${d.getDate()}</span><span class="dw"><b>${HARI[d.getDay()]}</b><small>${BLN[d.getMonth()]} ${d.getFullYear()}</small></span></div>`;
 }
 function lajurHTML(groups){
-  const L=LANES.filter(l=>l.k!=='LAIN'||groups.some(g=>g.rows.some(r=>r.ln==='LAIN')));
+  const L=LANES.filter(l=>l.k!=='LAIN'||groups.some(g=>g.rows.concat(g.cont||[]).some(r=>r.ln==='LAIN')));
   const cnt=k=>groups.reduce((n,g)=>n+g.rows.filter(r=>r.ln===k).length,0);
   let h=`<div class="lanes" style="--n:${L.length};--m:3"><div class="lh"><div class="ldh">Tarikh</div>`+
     L.map(l=>`<div class="ln-${l.k}"><i></i><span class="lf">${l.n}</span><span class="ls">${l.s}</span><small>${cnt(l.k)}</small></div>`).join('')+'</div>';
   groups.forEach(g=>{
-    const T=ymd(Date.now()),dw=g.t==null?-1:new Date(g.t).getDay();
-    h+=`<div class="lr${g.past?' past':''}"><div class="ld${dw===0?' sun':''}${g.t===T?' tdy':''}"${g.t==null?'':` data-t="${g.t}" title="Buka paparan hari"`}>${tarikhBlok(g.t)}${g.nt?`<span class="nt">${esc(g.nt)}</span>`:''}${g.pill?`<span class="pill ${g.pill[1]}">${g.pill[0]}</span>`:''}</div>`;
-    L.forEach(l=>{const R=g.rows.filter(r=>r.ln===l.k);h+=`<div class="lc ln-${l.k}${R.length?'':' kosong'}">${R.map(kad).join('')}</div>`});
+    const T=ymd(Date.now()),dw=g.t==null?-1:new Date(g.t).getDay(),C=g.cont||[],kos=!g.rows.length&&!C.length;
+    h+=`<div class="lr${g.past?' past':''}${kos?' kos':''}${dw===0||dw===6?' wk':''}"><div class="ld${dw===0?' sun':''}${g.t===T?' tdy':''}"${g.t==null?'':` data-t="${g.t}" title="Buka paparan hari"`}>${tarikhBlok(g.t)}${g.nt?`<span class="nt">${esc(g.nt)}</span>`:''}${kos?'<span class="nt tiada">Tiada aktiviti</span>':''}${g.pill?`<span class="pill ${g.pill[1]}">${g.pill[0]}</span>`:''}</div>`;
+    L.forEach(l=>{const R=g.rows.filter(r=>r.ln===l.k),K=C.filter(r=>r.ln===l.k);
+      h+=`<div class="lc ln-${l.k}${R.length||K.length?'':' kosong'}">${R.map(kad).join('')}${K.map(r=>`<div class="cs ln-${l.k}" title="${esc(tc(r.program)+', '+julat(r))}">\u21b3 ${esc(tc(r.program))} <small>hari ${Math.round((g.t-r._s)/DAY)+1}/${Math.round((r._e-r._s)/DAY)+1}</small></div>`).join('')}</div>`});
     h+='</div>';
   });
   return h+'</div>';
@@ -544,8 +551,8 @@ function lajurHTML(groups){
 
 function renderCal(){
   const T=ymd(Date.now()),first=new Date(cy,cm,1),last=new Date(cy,cm+1,0).getTime();
-  const start=new Date(cy,cm,1-first.getDay()).getTime();
-  const weeks=Math.ceil((first.getDay()+new Date(cy,cm+1,0).getDate())/7);
+  const off=(first.getDay()+6)%7,start=new Date(cy,cm,1-off).getTime();
+  const weeks=Math.ceil((off+new Date(cy,cm+1,0).getDate())/7);
   const rows=all.filter(r=>r._ok&&base(r)).sort((a,b)=>lnIdx(a.ln)-lnIdx(b.ln)||a._s-b._s||a.program.localeCompare(b.program));
   const on=t=>rows.filter(r=>r._s<=t&&r._e>=t);
   $('calT').textContent=BLN[cm]+' '+cy;
@@ -581,33 +588,51 @@ function renderCal(){
 function render(){
   if(view==='kalendar')return renderCal();
   const d1=$('d1').value,d2=$('d2').value,custom=!!(d1||d2);
-  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),W=n.getDay();
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),W=(n.getDay()+6)%7;
+  // Minggu bermula Isnin dan berakhir Ahad
   const T=new Date(y,m,d).getTime(),ws=new Date(y,m,d-W).getTime(),we=new Date(y,m,d-W+6).getTime(),me=new Date(y,m+1,0).getTime();
   const R={akan:[T,1/0],minggu:[ws,we],bulan:[new Date(y,m,1).getTime(),me],depan:[new Date(y,m+1,1).getTime(),new Date(y,m+2,0).getTime()]};
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.p===period)));
 
-  const rows=all.filter(r=>{
-    if(!base(r))return false;
+  const pool=all.filter(base);
+  const rows=pool.filter(r=>{
     if(custom){const a=d1?parseD(d1):-1/0,b=d2?parseD(d2):1/0;return r._ok&&r._s<=b&&r._e>=a}
     if(period==='semua')return true;
     if(period==='lepas')return r._ok&&r._e<T;
     const[a,b]=R[period];return r._ok&&r._s<=b&&r._e>=a;
   });
   const desc=period==='lepas'&&!custom;
-  rows.sort((a,b)=>(desc?b._s-a._s:a._s-b._s)||a.program.localeCompare(b.program));
-  const groups=[];
-  rows.forEach(r=>{let g=groups[groups.length-1];if(!g||g.s!==r._s){g={s:r._s,rows:[]};groups.push(g)}g.rows.push(r)});
   legend(rows);
   $('cnt').innerHTML=`<b>${rows.length}</b> program`;
-  if(!rows.length){
+
+  // Julat hari yang dipaparkan: setiap hari, termasuk hari tanpa aktiviti
+  const dated=rows.filter(r=>r._ok);
+  let lo=custom?(d1?parseD(d1):null):period==='lepas'||period==='semua'?null:R[period][0];
+  let hi=custom?(d2?parseD(d2):null):period==='lepas'?addD(T,-1):period==='semua'?null:R[period][1];
+  if(lo==null&&dated.length)lo=Math.min(...dated.map(r=>r._s));
+  if((hi==null||!isFinite(hi))&&dated.length)hi=Math.max(...dated.map(r=>r._s));
+  if(lo!=null&&(hi==null||!isFinite(hi)))hi=lo;
+  if(hi!=null&&lo==null)lo=hi;
+  const MAKS=400;
+  if(lo!=null&&(hi-lo)/DAY>MAKS){if(desc)lo=addD(hi,-MAKS);else hi=addD(lo,MAKS)}
+
+  const ikutMula=new Map();
+  rows.forEach(r=>{const k=r._ok?r._s:null;if(!ikutMula.has(k))ikutMula.set(k,[]);ikutMula.get(k).push(r)});
+  const hariSet=new Set([...ikutMula.keys()].filter(k=>k!=null));
+  if(lo!=null)for(let t=lo;t<=hi;t=addD(t,1))hariSet.add(t);
+  const days=[...hariSet].sort((a,b)=>desc?b-a:a-b);
+  if(!days.length&&!ikutMula.has(null)){
     $('list').innerHTML=`<div class="lanes"><div class="empty"><b>Tiada program dijumpai</b>Cuba tukar tempoh atau set semula tapisan.</div></div>`;return;
   }
-  const stat=(s,e)=>s>4e15?['Tiada tarikh','']:e<T?['Lepas','x']:s>T?(s<=we?['Minggu ini','b']:s<=me?['Bulan ini','']:['Akan datang','']):(s===T?['Hari ini','g']:['Sedang berlangsung','g']);
-  groups.forEach(g=>{
-    const e=Math.max(...g.rows.map(r=>r._e));
-    g.pill=stat(g.s,e);g.past=g.pill[1]==='x';
-    g.t=g.s>4e15?null:g.s;
+  const stat=(s,e)=>e<T?['Lepas','x']:s>T?(s<=we?['Minggu ini','b']:s<=me?['Bulan ini','']:['Akan datang','']):(s===T?['Hari ini','g']:['Sedang berlangsung','g']);
+  const groups=days.map(t=>{
+    const R0=(ikutMula.get(t)||[]).sort((a,b)=>a.program.localeCompare(b.program));
+    const cont=pool.filter(r=>r._ok&&r._s<t&&r._e>=t);
+    const e=R0.length?Math.max(...R0.map(r=>r._e)):t;
+    const pill=stat(t,e);
+    return{t,rows:R0,cont,pill,past:pill[1]==='x'};
   });
+  if(ikutMula.has(null))groups.push({t:null,rows:ikutMula.get(null),cont:[],pill:['Tiada tarikh','']});
   $('list').innerHTML=lajurHTML(groups);
 }
 
@@ -657,7 +682,7 @@ function renderMini(){
   if(mY===null){const d=new Date(isNaN(a)?T:a);mY=d.getFullYear();mM=d.getMonth()}
   $('mT').textContent=BLN[mM]+' '+mY;
   const f=new Date(mY,mM,1),n=new Date(mY,mM+1,0).getDate();
-  let h='';for(let i=0;i<f.getDay();i++)h+='<button type="button" class="o" tabindex="-1" aria-hidden="true"></button>';
+  let h='';for(let i=0;i<(f.getDay()+6)%7;i++)h+='<button type="button" class="o" tabindex="-1" aria-hidden="true"></button>';
   for(let d=1;d<=n;d++){
     const t=new Date(mY,mM,d).getTime(),E=padaHari(t),s=L&&E.some(r=>r.ln===L);
     const c=[E.length?(s?'bs':'b'):'',!isNaN(a)&&t>=a&&t<=b?'pkd':'',t<T?'ps':'',t===T?'td':''].filter(Boolean).join(' ');
