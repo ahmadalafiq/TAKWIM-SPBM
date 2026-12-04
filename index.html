@@ -557,7 +557,7 @@ function api(fn,args,ok,gagal){
             cubaSemula=cubaSemula||new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).logMasuk(em,idPeranti(),false));
             const r=await cubaSemula;cubaSemula=null;
             if(r&&r.status==='masuk'){simpanToken(r.token);user=user||r;return await panggil()}
-            if(r){simpanToken('');user=null;['dlg','dlgH','dlgU','dlgA'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();keputusan(r,true);const e3=new Error(m);e3.sesi=true;throw e3}
+            if(r){simpanToken('');user=null;['dlg','dlgH','dlgU','dlgA','dlgI'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();keputusan(r,true);const e3=new Error(m);e3.sesi=true;throw e3}
           }catch(x){cubaSemula=null;if(x.sesi)throw x}
         }
         simpanToken('');user=null;tunjukLogin('Sesi anda telah tamat. Sila log masuk semula.');const e2=new Error(m);e2.sesi=true;throw e2;
@@ -573,7 +573,7 @@ function panel(id){['fEmel','fTunggu','fKod'].forEach(x=>$(x).hidden=x!==id)}
 function tunjukLogin(m){
   $('app').hidden=true;$('login').hidden=false;panel('fEmel');
   if(!$('lEmel').value)$('lEmel').value=ls(EKEY);
-  ['dlg','dlgH','dlgU','dlgA'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();
+  ['dlg','dlgH','dlgU','dlgA','dlgI'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();
   lErr(m||'');setTimeout(()=>$('lEmel').focus(),0);
 }
 function masuk(u){
