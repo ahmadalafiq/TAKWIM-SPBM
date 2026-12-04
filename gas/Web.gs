@@ -1,5 +1,5 @@
 /**
- * Web app Takwim SPBM: log masuk kod 6 digit melalui emel + "Ingat peranti ini 30 hari".
+ * Web app Takwim SPBM: mohon akses -> kelulusan admin -> kod 6 digit -> peranti diingat 30 hari.
  * Fail ini diurus dari GitHub; jangan edit terus dalam editor Apps Script.
  *
  * Deployment: "Laksanakan sebagai: Saya", akses "Sesiapa sahaja (Anyone)".
@@ -10,8 +10,10 @@
 var DOMAIN_DIBENARKAN = ['moe-dl.edu.my'];
 var SESI_JAM = 6;
 var INGAT_HARI = 30;
-var KOD_MINIT = 10;
-var HAD_PERMINTAAN = 5;   // permintaan kod bagi setiap emel
+var KOD_JAM = 24;         // kod pengesahan sah selama ini selepas diluluskan
+var HAD_PERMINTAAN = 5;   // permohonan / hantar semula kod bagi setiap emel
+var MAKS_PERANTI = 2;     // peranti aktif bagi setiap pengguna (admin dikecualikan)
+var HAD_REKOD = 400;      // had rekod peranti (Script Properties terhad ~500 KB)
 var HAD_MINIT = 15;       // dalam tempoh ini
 var HAD_CUBAAN = 5;       // cubaan kod salah sebelum kod dibatalkan
 var NAMA_SISTEM = 'Takwim SPBM PPD Subis';
@@ -23,7 +25,10 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-// ===== Log masuk =====
+// ===== Akses: mohon -> kelulusan admin -> kod 6 digit -> peranti diingat 30 hari =====
+// Rekod disimpan dalam Script Properties dengan kunci 'ak_' + sha256(emel|rahsia peranti).
+// Rahsia peranti dijana oleh pelayar dan tidak pernah disimpan di pelayan.
+// Admin: pemilik skrip (akaun yang menjalankan web app) + Script Property ADMIN_EMEL (dipisah koma).
 function emelSah_(email) {
   email = String(email || '').toLowerCase().trim();
   var m = /^[^\s@]+@([^\s@]+)$/.exec(email);
@@ -35,72 +40,222 @@ function ralatDomain_() {
   return new Error('AKSES DITOLAK: hanya emel @' + DOMAIN_DIBENARKAN.join(' atau @') + ' dibenarkan.');
 }
 
-function mintaKod(email) {
-  var em = emelSah_(email);
-  if (!em) throw ralatDomain_();
-  var cache = CacheService.getScriptCache();
-  var now = Date.now();
+function senaraiAdmin_() {
+  var l = String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMEL') || '')
+    .split(/[,;\s]+/).map(emelSah_).filter(String);
+  var pemilik = '';
+  try { pemilik = emelSah_(Session.getEffectiveUser().getEmail()); } catch (e) {}
+  if (pemilik && l.indexOf(pemilik) < 0) l.push(pemilik);
+  return l;
+}
 
+function adalahAdmin_(em) {
+  return !!em && senaraiAdmin_().indexOf(em) >= 0;
+}
+
+function hash_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+function kunciAkses_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function bacaAkses_(h) {
+  var raw = PropertiesService.getScriptProperties().getProperty('ak_' + h);
+  try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+
+function simpanAkses_(h, rec) {
+  PropertiesService.getScriptProperties().setProperty('ak_' + h, JSON.stringify(rec));
+}
+
+function semuaAkses_() {
+  var all = PropertiesService.getScriptProperties().getProperties(), out = {};
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('ak_') !== 0) return;
+    try { out[k.slice(3)] = JSON.parse(all[k]); } catch (e) {}
+  });
+  return out;
+}
+
+function aktif_(rec) {
+  return !!(rec && rec.s === 'lulus' && rec.v && rec.exp > Date.now());
+}
+
+/** Bilangan peranti yang menggunakan slot pengguna: aktif, atau diluluskan dan kod masih sah. */
+function kiraPeranti_(all, em, kecuali) {
+  var now = Date.now(), n = 0;
+  Object.keys(all).forEach(function (h) {
+    var r = all[h];
+    if (h === kecuali || !r || r.e !== em) return;
+    if (aktif_(r) || (r.s === 'lulus' && !r.v && r.kx > now)) n++;
+  });
+  return n;
+}
+
+function ralatHad_(em) {
+  return 'Emel ' + em + ' sudah digunakan pada ' + MAKS_PERANTI + ' peranti (had maksimum). ' +
+    'Batalkan salah satu peranti di Pengurusan Akaun dahulu.';
+}
+
+function hadPermintaan_(em) {
+  var cache = CacheService.getScriptCache(), now = Date.now();
   var rlKey = 'rl_' + em;
   var rl = JSON.parse(cache.get(rlKey) || 'null') || { n: 0, t0: now };
   if (rl.n >= HAD_PERMINTAAN) {
     var tunggu = Math.max(1, Math.ceil((rl.t0 + HAD_MINIT * 60000 - now) / 60000));
-    throw new Error('Terlalu banyak permintaan kod. Cuba lagi dalam ' + tunggu + ' minit.');
+    throw new Error('Terlalu banyak permintaan. Cuba lagi dalam ' + tunggu + ' minit.');
   }
   rl.n++;
   cache.put(rlKey, JSON.stringify(rl), Math.max(1, Math.round((rl.t0 + HAD_MINIT * 60000 - now) / 1000)));
+}
 
+/**
+ * Jana kod 6 digit, simpan dalam rekod dan emel kepada pengguna.
+ * Kod juga dipaparkan kepada admin di Pengurusan Akaun (boleh dihantar melalui WhatsApp jika emel tidak sampai).
+ * Pulangkan true jika emel dihantar.
+ */
+function hantarKod_(rec) {
   var kod = String(parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 1000000);
   while (kod.length < 6) kod = '0' + kod;
-  cache.put('kod_' + em, JSON.stringify({ k: kod, c: 0 }), KOD_MINIT * 60);
-
-  MailApp.sendEmail({
-    to: em,
-    subject: 'Kod log masuk ' + NAMA_SISTEM + ': ' + kod,
-    body: 'Kod log masuk anda ialah ' + kod + '.\n\nKod ini sah selama ' + KOD_MINIT +
-      ' minit. Jangan kongsi kod ini dengan sesiapa.\n\nJika anda tidak meminta kod ini, abaikan emel ini.',
-    name: NAMA_SISTEM
-  });
-  return { dihantar: true, email: em };
+  rec.k = kod; rec.kx = Date.now() + KOD_JAM * 3600000; rec.kc = 0;
+  try {
+    MailApp.sendEmail({
+      to: rec.e,
+      subject: 'Kod pengesahan ' + NAMA_SISTEM + ': ' + kod,
+      body: 'Permohonan akses anda ke ' + NAMA_SISTEM + ' telah diluluskan.\n\nKod pengesahan anda ialah ' + kod +
+        '.\n\nMasukkan kod ini SEKALI pada peranti yang anda gunakan semasa memohon. Kod sah selama ' + KOD_JAM +
+        ' jam. Selepas itu peranti tersebut diingat selama ' + INGAT_HARI + ' hari dan anda hanya perlu log masuk dengan emel.' +
+        '\n\nJangan kongsi kod ini dengan sesiapa. Jika anda tidak memohon akses, abaikan emel ini.',
+      name: NAMA_SISTEM
+    });
+  } catch (e) { console.error('Emel kod kepada ' + rec.e + ' gagal: ' + e); return false; }
+  return true;
 }
 
-function sahkanKod(email, kod, ingat) {
+function maklumAdmin_(rec) {
+  var url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  var admin = senaraiAdmin_();
+  if (!admin.length) return;
+  try {
+    MailApp.sendEmail({
+      to: admin.join(','),
+      subject: 'Permohonan akses baharu: ' + rec.e,
+      body: rec.e + ' memohon akses ke ' + NAMA_SISTEM + '.\n\nPeranti: ' + (rec.ua || 'tidak diketahui') +
+        '\nMasa: ' + Utilities.formatDate(new Date(rec.t), 'Asia/Kuching', 'd/M/yyyy h:mm a') +
+        '\n\nLulus atau tolak di halaman Pengurusan Akaun' + (url ? ': ' + url : '.'),
+      name: NAMA_SISTEM
+    });
+  } catch (e) { console.error('Emel kepada admin gagal: ' + e); }
+}
+
+function buatSesi_(em, h) {
+  var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  CacheService.getScriptCache().put('tok_' + token, JSON.stringify({ e: em, h: h }), SESI_JAM * 3600);
+  return { status: 'masuk', token: token, email: em, admin: adalahAdmin_(em) };
+}
+
+function semakPeranti_(peranti) {
+  peranti = String(peranti || '');
+  if (!/^[a-f0-9]{64}$/.test(peranti)) throw new Error('Pengenalan peranti tidak sah. Muat semula halaman.');
+  return peranti;
+}
+
+/**
+ * Log masuk dengan emel pada peranti ini.
+ * mohon=true: hantar permohonan baharu jika peranti ini belum diluluskan / sudah tamat.
+ * semula=true: hantar semula kod (selepas diluluskan, sebelum disahkan).
+ * Status: masuk | menunggu | kod | ditolak | tiada
+ */
+function logMasuk(email, peranti, mohon, ua, semula) {
   var em = emelSah_(email);
   if (!em) throw ralatDomain_();
-  var cache = CacheService.getScriptCache();
-  var key = 'kod_' + em;
-  var rec = JSON.parse(cache.get(key) || 'null');
-  if (!rec) throw new Error('Kod tiada atau sudah tamat tempoh. Sila minta kod baharu.');
-
-  if (String(kod || '').replace(/\D/g, '') !== rec.k) {
-    rec.c++;
-    if (rec.c >= HAD_CUBAAN) {
-      cache.remove(key);
-      throw new Error('Kod salah ' + HAD_CUBAAN + ' kali. Kod dibatalkan, sila minta kod baharu.');
+  var h = hash_(em + '|' + semakPeranti_(peranti));
+  return kunciAkses_(function () {
+    var rec = bacaAkses_(h), now = Date.now(), tamat = false;
+    if (aktif_(rec)) return buatSesi_(em, h);
+    if (rec && rec.s === 'lulus' && rec.v) {           // 30 hari sudah tamat
+      PropertiesService.getScriptProperties().deleteProperty('ak_' + h);
+      rec = null; tamat = true;
     }
-    cache.put(key, JSON.stringify(rec), KOD_MINIT * 60);
-    throw new Error('Kod salah. Baki cubaan: ' + (HAD_CUBAAN - rec.c) + '.');
-  }
-  cache.remove(key);
+    if (rec && rec.s === 'menunggu') return { status: 'menunggu', email: em, t: rec.t };
+    if (rec && rec.s === 'ditolak') return { status: 'ditolak', email: em };
+    if (rec && rec.s === 'lulus') {                     // diluluskan, kod belum dimasukkan
+      var dihantar = false;
+      if (semula === true || !(rec.kx > now)) {
+        if (semula !== true) return { status: 'kod', email: em, luput: true };
+        hadPermintaan_(em);
+        hantarKod_(rec); simpanAkses_(h, rec); dihantar = true;
+      }
+      return { status: 'kod', email: em, kx: rec.kx, dihantar: dihantar };
+    }
+    if (mohon !== true) return { status: 'tiada', email: em, tamat: tamat };
 
-  var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  cache.put('tok_' + token, em, SESI_JAM * 3600);
-
-  var props = PropertiesService.getScriptProperties();
-  buangPerantiTamat_(props);
-  if (ingat === true) {
-    props.setProperty('dev_' + token, JSON.stringify({ e: em, exp: Date.now() + INGAT_HARI * 86400000 }));
-  }
-  return { token: token, email: em };
+    buangAksesTamat_();
+    var semua = semuaAkses_();
+    if (!adalahAdmin_(em) && kiraPeranti_(semua, em) >= MAKS_PERANTI) {
+      return { status: 'had', email: em, maks: MAKS_PERANTI };
+    }
+    hadPermintaan_(em);
+    if (Object.keys(semua).length >= HAD_REKOD) {
+      throw new Error('Terlalu banyak permohonan tertunggak. Sila hubungi admin.');
+    }
+    rec = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 16), e: em, s: 'menunggu', t: now,
+      ua: String(ua || '').slice(0, 80) };
+    if (adalahAdmin_(em)) {                              // admin tidak perlu menunggu kelulusan
+      rec.s = 'lulus'; rec.lt = now; rec.oleh = 'automatik (admin)';
+      if (!hantarKod_(rec)) throw new Error('Emel kod tidak dapat dihantar. Cuba lagi sebentar.');
+      simpanAkses_(h, rec);
+      return { status: 'kod', email: em, kx: rec.kx, dihantar: true };
+    }
+    simpanAkses_(h, rec);
+    maklumAdmin_(rec);
+    return { status: 'menunggu', email: em, t: now, baharu: true, tamat: tamat };
+  });
 }
 
-function buangPerantiTamat_(props) {
-  var all = props.getProperties(), now = Date.now();
+/** Masukkan kod 6 digit (sekali) selepas permohonan diluluskan. */
+function sahkanKod(email, peranti, kod) {
+  var em = emelSah_(email);
+  if (!em) throw ralatDomain_();
+  var h = hash_(em + '|' + semakPeranti_(peranti));
+  return kunciAkses_(function () {
+    var rec = bacaAkses_(h), now = Date.now();
+    if (aktif_(rec)) return buatSesi_(em, h);
+    if (!rec || rec.s !== 'lulus' || rec.v) throw new Error('Tiada permohonan yang diluluskan untuk emel ini pada peranti ini.');
+    if (!rec.k || !(rec.kx > now)) throw new Error('Kod sudah tamat tempoh atau dibatalkan. Tekan "Hantar semula kod".');
+    if (String(kod || '').replace(/\D/g, '') !== rec.k) {
+      rec.kc = (rec.kc || 0) + 1;
+      if (rec.kc >= HAD_CUBAAN) {
+        rec.k = ''; rec.kx = 0; simpanAkses_(h, rec);
+        throw new Error('Kod salah ' + HAD_CUBAAN + ' kali. Kod dibatalkan. Tekan "Hantar semula kod".');
+      }
+      simpanAkses_(h, rec);
+      throw new Error('Kod salah. Baki cubaan: ' + (HAD_CUBAAN - rec.kc) + '.');
+    }
+    delete rec.k; delete rec.kx; delete rec.kc;
+    rec.v = true; rec.vt = now; rec.exp = now + INGAT_HARI * 86400000;
+    simpanAkses_(h, rec);
+    return buatSesi_(em, h);
+  });
+}
+
+/** Buang rekod tamat: peranti lepas 30 hari, permohonan/penolakan lama, dan token sistem lama (dev_) yang tamat. */
+function buangAksesTamat_() {
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now();
+  var lama = now - INGAT_HARI * 86400000;
   Object.keys(all).forEach(function (k) {
-    if (k.indexOf('dev_') !== 0) return;
+    if (k.indexOf('ak_') !== 0 && k.indexOf('dev_') !== 0) return;
     var v = null;
     try { v = JSON.parse(all[k]); } catch (e) {}
-    if (!v || !(v.exp > now)) props.deleteProperty(k);
+    var buang = k.indexOf('dev_') === 0 ? !(v && v.exp > now) :
+      !v || (v.v ? !(v.exp > now) : (v.lt || v.dt || v.t || 0) < lama);
+    if (buang) props.deleteProperty(k);
   });
 }
 
@@ -108,45 +263,109 @@ function wajibLogMasuk_(token) {
   token = String(token || '');
   if (/^[a-f0-9]{64}$/.test(token)) {
     var cache = CacheService.getScriptCache();
-    var em = cache.get('tok_' + token);
-    if (em && emelSah_(em)) return em;
-
-    var props = PropertiesService.getScriptProperties();
-    var raw = props.getProperty('dev_' + token);
-    if (raw) {
-      var v = null;
-      try { v = JSON.parse(raw); } catch (e) {}
-      if (v && v.exp > Date.now() && emelSah_(v.e)) {
-        cache.put('tok_' + token, v.e, Math.max(1, Math.min(SESI_JAM * 3600, Math.floor((v.exp - Date.now()) / 1000))));
-        return v.e;
-      }
-      props.deleteProperty('dev_' + token);
+    var s = null;
+    try { s = JSON.parse(cache.get('tok_' + token) || 'null'); } catch (e) {}
+    if (s && s.h && emelSah_(s.e)) {
+      if (aktif_(bacaAkses_(s.h))) return s.e;   // admin mungkin telah membatalkan peranti ini
+      cache.remove('tok_' + token);
     }
   }
   throw new Error('SESI_TAMAT: sila log masuk semula.');
 }
 
-function semakToken(token) {
-  return { email: wajibLogMasuk_(token) };
+function wajibAdmin_(token) {
+  var em = wajibLogMasuk_(token);
+  if (!adalahAdmin_(em)) throw new Error('Halaman ini untuk admin sahaja.');
+  return em;
 }
 
+function semakToken(token) {
+  var em = wajibLogMasuk_(token);
+  return { email: em, admin: adalahAdmin_(em) };
+}
+
+/** Tamatkan sesi. Peranti kekal diingat: log masuk semula dengan emel sahaja. */
 function logKeluar(token) {
   token = String(token || '');
-  if (token) {
-    CacheService.getScriptCache().remove('tok_' + token);
-    PropertiesService.getScriptProperties().deleteProperty('dev_' + token);
-  }
+  if (token) CacheService.getScriptCache().remove('tok_' + token);
   return { keluar: true };
 }
 
-/** Jalankan dari editor untuk melog keluar semua peranti yang diingati. */
+// ===== Pengurusan Akaun (admin sahaja) =====
+function senaraiAkaun_() {
+  var all = semuaAkses_(), now = Date.now(), kira = {};
+  return Object.keys(all).map(function (h) {
+    var r = all[h];
+    if (!(r.e in kira)) kira[r.e] = kiraPeranti_(all, r.e);
+    return { id: r.id, n: kira[r.e], maks: adalahAdmin_(r.e) ? 0 : MAKS_PERANTI, e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
+      v: !!r.v, exp: r.exp || 0, tamat: !!(r.v && !(r.exp > now)), kodLuput: !!(r.s === 'lulus' && !r.v && !(r.kx > now)),
+      // Kod dipaparkan kepada admin sahaja (senaraiAkaun dilindungi wajibAdmin_).
+      kod: r.s === 'lulus' && !r.v && r.kx > now ? r.k || '' : '', kx: r.kx || 0 };
+  }).sort(function (a, b) { return b.t - a.t; });
+}
+
+function cariAkaun_(id) {
+  id = String(id || '');
+  var all = semuaAkses_();
+  for (var h in all) if (all[h].id === id) return { h: h, rec: all[h] };
+  throw new Error('Rekod ini sudah tiada. Muat semula senarai.');
+}
+
+function senaraiAkaun(token) {
+  wajibAdmin_(token);
+  return { akaun: senaraiAkaun_() };
+}
+
+function lulusAkaun(token, id) {
+  var admin = wajibAdmin_(token);
+  return kunciAkses_(function () {
+    var f = cariAkaun_(id), rec = f.rec;
+    if (rec.v) throw new Error(rec.e + ' sudah aktif pada peranti ini.');
+    if (!adalahAdmin_(rec.e) && kiraPeranti_(semuaAkses_(), rec.e, f.h) >= MAKS_PERANTI) throw new Error(ralatHad_(rec.e));
+    rec.s = 'lulus'; rec.lt = Date.now(); rec.oleh = admin; delete rec.dt;
+    var ok = hantarKod_(rec);
+    simpanAkses_(f.h, rec);
+    return { akaun: senaraiAkaun_(), mesej: ok
+      ? 'Diluluskan. Kod ' + rec.k + ' dihantar ke ' + rec.e + '. Kod juga dipaparkan di sini.'
+      : 'Diluluskan, tetapi emel gagal. Hantar kod ' + rec.k + ' kepada pengguna melalui WhatsApp.' };
+  });
+}
+
+function tolakAkaun(token, id) {
+  var admin = wajibAdmin_(token);
+  return kunciAkses_(function () {
+    var f = cariAkaun_(id), rec = f.rec;
+    if (rec.v) throw new Error('Peranti ini sudah aktif. Gunakan "Batalkan akses".');
+    rec.s = 'ditolak'; rec.dt = Date.now(); rec.oleh = admin;
+    delete rec.k; delete rec.kx; delete rec.kc;
+    simpanAkses_(f.h, rec);
+    try {
+      MailApp.sendEmail({ to: rec.e, subject: 'Permohonan akses ' + NAMA_SISTEM + ' ditolak',
+        body: 'Permohonan akses anda ke ' + NAMA_SISTEM + ' tidak diluluskan. Sila hubungi admin PPD Subis jika ini satu kesilapan.',
+        name: NAMA_SISTEM });
+    } catch (e) { console.error('Emel penolakan gagal: ' + e); }
+    return { akaun: senaraiAkaun_(), mesej: 'Permohonan ' + rec.e + ' ditolak.' };
+  });
+}
+
+/** Padam rekod: batalkan akses peranti aktif, atau benarkan pengguna yang ditolak memohon semula. */
+function padamAkaun(token, id) {
+  wajibAdmin_(token);
+  return kunciAkses_(function () {
+    var f = cariAkaun_(id);
+    PropertiesService.getScriptProperties().deleteProperty('ak_' + f.h);
+    return { akaun: senaraiAkaun_(), mesej: 'Rekod ' + f.rec.e + ' dipadam.' };
+  });
+}
+
+/** Jalankan dari editor untuk membatalkan akses SEMUA peranti (semua pengguna perlu mohon semula). */
 function logKeluarSemuaPeranti() {
   var props = PropertiesService.getScriptProperties();
   var n = 0;
   Object.keys(props.getProperties()).forEach(function (k) {
-    if (k.indexOf('dev_') === 0) { props.deleteProperty(k); n++; }
+    if (k.indexOf('ak_') === 0 || k.indexOf('dev_') === 0) { props.deleteProperty(k); n++; }
   });
-  Logger.log(n + ' peranti dilog keluar. Sesi semasa (maksimum ' + SESI_JAM + ' jam) akan tamat sendiri.');
+  Logger.log(n + ' rekod peranti dipadam. Sesi semasa (maksimum ' + SESI_JAM + ' jam) tamat apabila disemak.');
   return n;
 }
 

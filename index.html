@@ -308,23 +308,41 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .lerr{background:#fdecea;color:var(--red-d);border-radius:8px;padding:10px 12px;font-size:.88rem;font-weight:500}
 .linfo{background:var(--gb);color:var(--g);border-radius:8px;padding:10px 12px;font-size:.88rem}
 .lgc .lnk{justify-self:center}
+.lst{display:grid;gap:10px}
+.linfo.w{background:#fff4e0;color:#8a5300}
+.ab{padding:16px 20px 20px;display:grid;gap:14px;max-height:72vh;overflow:auto}
+.ab h3{margin:0;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);display:flex;align-items:center;gap:6px}
+.ab h3 small{background:var(--nb);border-radius:999px;padding:0 8px;font-size:.72rem;color:var(--n)}
+.al{border:1px solid var(--line);border-radius:8px}
+.ar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 12px;border-bottom:1px solid var(--line)}.ar:last-child{border-bottom:0}
+.ar .ai{flex:1 1 220px;min-width:0;display:grid;line-height:1.35}.ar .ai b{font-size:.88rem;overflow-wrap:anywhere}.ar .ai small{color:var(--mute);font-size:.76rem}
+.ar .aa{display:flex;gap:6px;flex-wrap:wrap}.ar .btn{padding:5px 12px;font-size:.82rem}
+.ar .btn.t{color:var(--red-d)}
+.ae{padding:12px;color:var(--mute);font-size:.85rem}
+.kd{font:700 1.05rem/1 ui-monospace,monospace;letter-spacing:.15em;background:var(--bb);color:var(--b);border-radius:6px;padding:7px 10px;align-self:center;user-select:all}
 </style>
 </head>
 <body>
 <section class="lg" id="login" hidden aria-labelledby="lgT">
   <div class="lgc">
-    <div><h1 id="lgT">Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis. Log masuk dengan emel rasmi @moe-dl.edu.my.</p></div>
+    <div><h1 id="lgT">Takwim SPBM 2026</h1><p>Pejabat Pendidikan Daerah Subis. Log masuk dengan emel DELIMa (@moe-dl.edu.my). Peranti baharu perlu diluluskan oleh admin.</p></div>
     <div class="lerr" id="lErr" role="alert" hidden></div>
     <form id="fEmel">
-      <label class="fl">Emel rasmi<input type="email" id="lEmel" autocomplete="email" required placeholder="nama@moe-dl.edu.my"></label>
-      <button class="btn p" id="bHantar">Hantar kod ke emel</button>
+      <label class="fl">Emel DELIMa<input type="email" id="lEmel" autocomplete="email" required placeholder="nama@moe-dl.edu.my"></label>
+      <button class="btn p" id="bHantar">Log masuk / mohon akses</button>
     </form>
+    <div id="fTunggu" class="lst" hidden>
+      <div class="linfo w" id="tInfo"></div>
+      <button type="button" class="btn p" id="bAdaKod">Saya sudah terima kod</button>
+      <button type="button" class="btn" id="bSemak">Semak status</button>
+      <button type="button" class="lnk" id="bTukar2">Tukar emel</button>
+    </div>
     <form id="fKod" hidden>
       <div class="linfo" id="lInfo"></div>
       <label class="fl">Kod 6 digit<input id="lKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"></label>
-      <label class="chk"><input type="checkbox" id="lIngat" checked><span>Ingat peranti ini selama 30 hari<small>Jangan tandakan jika ini komputer kongsi / awam.</small></span></label>
       <button class="btn p" id="bSahkan">Sahkan &amp; masuk</button>
-      <button type="button" class="lnk" id="bTukar">Tukar emel / hantar semula kod</button>
+      <button type="button" class="lnk" id="bSemula">Hantar semula kod</button>
+      <button type="button" class="lnk" id="bTukar">Tukar emel</button>
     </form>
   </div>
 </section>
@@ -340,6 +358,7 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
     <button id="unitB" title="Urus unit"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="8" cy="7" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="10" cy="17" r="1.5"/></svg><span>Urus unit</span></button>
     <button id="imp" title="Import dari Excel / CSV"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span>Import Excel / CSV</span></button>
     <button id="xls" title="Muat turun Excel"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Muat turun Excel</span></button>
+    <button id="akaunB" title="Pengurusan Akaun" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11l2 2 4-4"/></svg><span>Pengurusan Akaun</span></button>
     <button id="ref" title="Muat semula"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span>Muat semula</span></button>
   </nav>
   <div class="sfoot">
@@ -466,9 +485,13 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
     <button class="btn" type="button" id="iBalik">Pilih fail lain</button><span id="iRing"></span><button class="btn p" type="button" id="iSimpan">Simpan</button>
   </div>
 </dialog>
+<dialog id="dlgA" aria-labelledby="aT">
+  <div class="dh"><h2 id="aT">Pengurusan Akaun</h2><span><button class="lnk" type="button" id="aRef">Muat semula</button><button class="lnk" type="button" id="xA">Tutup</button></span></div>
+  <div class="ab" id="aB"></div>
+</dialog>
 <div id="toast" role="status"></div>
 <script>
-const TKEY="takwim_token";
+const TKEY="takwim_token",PKEY="takwim_peranti",EKEY="takwim_emel",KKEY="takwim_keluar";
 const PICS=["ABANG IZZAT BIN ABANG ABDUL RAHMAN","AHMAD AL-AFIQ BIN FADLI","CHRISTOPHER ANAK BARAT","ISWAZIAH BINTI MUSTAFA"];
 const LOW=["dan","di","ke","dari","untuk","bagi","yang","bin","binti","anak","dalam","pada","dengan"];
 const $=id=>document.getElementById(id);
@@ -503,14 +526,42 @@ function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className=ok?'':'
 
 // ===== Panggilan API & log masuk =====
 const simpanToken=t=>{token=t||'';try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){return ''}};
+let peranti='';
+function idPeranti(){
+  if(peranti)return peranti;
+  peranti=ls(PKEY);
+  if(!/^[a-f0-9]{64}$/.test(peranti)){const b=new Uint8Array(32);crypto.getRandomValues(b);peranti=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');ls(PKEY,peranti)}
+  return peranti;
+}
+function labelPeranti(){
+  const u=navigator.userAgent;
+  const h=x=>u.includes(x),b=h('Edg/')?'Edge':h('OPR/')?'Opera':h('SamsungBrowser')?'Samsung Internet':h('Firefox/')?'Firefox':(h('CriOS')||h('Chrome/'))?'Chrome':h('Safari/')?'Safari':'Pelayar lain';
+  const o=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/.test(u)?'Linux':'';
+  return b+(o?' · '+o:'');
+}
+const TANPA_TOKEN=['logMasuk','sahkanKod'];
+let cubaSemula=null;
 function api(fn,args,ok,gagal){
   const p=(async()=>{
     if(!(window.google&&google.script&&google.script.run))throw new Error('Buka takwim melalui URL web app Apps Script.');
-    const a=fn==='mintaKod'||fn==='sahkanKod'?(args||[]):[token,...(args||[])];
-    try{return await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))}
+    const panggil=()=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...(TANPA_TOKEN.includes(fn)?(args||[]):[token,...(args||[])])));
+    try{return await panggil()}
     catch(e){
       const m=String((e&&e.message)||e||'Ralat tidak diketahui.');
-      if(m.includes('SESI_TAMAT')){simpanToken('');user=null;tunjukLogin('Sesi anda telah tamat. Sila log masuk semula.');const e=new Error(m);e.sesi=true;throw e}
+      if(m.includes('SESI_TAMAT')){
+        // Sesi 6 jam tamat tetapi peranti masih diingat: log masuk semula secara senyap sekali.
+        const em=ls(EKEY);
+        if(em&&!ls(KKEY)){
+          try{
+            cubaSemula=cubaSemula||new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).logMasuk(em,idPeranti(),false));
+            const r=await cubaSemula;cubaSemula=null;
+            if(r&&r.status==='masuk'){simpanToken(r.token);user=user||r;return await panggil()}
+            if(r){simpanToken('');user=null;['dlg','dlgH','dlgU','dlgA','dlgI'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();keputusan(r,true);const e3=new Error(m);e3.sesi=true;throw e3}
+          }catch(x){cubaSemula=null;if(x.sesi)throw x}
+        }
+        simpanToken('');user=null;tunjukLogin('Sesi anda telah tamat. Sila log masuk semula.');const e2=new Error(m);e2.sesi=true;throw e2;
+      }
       throw new Error(m);
     }
   })();
@@ -518,27 +569,54 @@ function api(fn,args,ok,gagal){
   return p;
 }
 function lErr(m){$('lErr').textContent=m||'';$('lErr').hidden=!m}
+function panel(id){['fEmel','fTunggu','fKod'].forEach(x=>$(x).hidden=x!==id)}
 function tunjukLogin(m){
-  $('app').hidden=true;$('login').hidden=false;$('fEmel').hidden=false;$('fKod').hidden=true;
-  if($('dlg').open)$('dlg').close();if($('dlgH').open)$('dlgH').close();tutupNav();
+  $('app').hidden=true;$('login').hidden=false;panel('fEmel');
+  if(!$('lEmel').value)$('lEmel').value=ls(EKEY);
+  ['dlg','dlgH','dlgU','dlgA','dlgI'].forEach(d=>{if($(d)&&$(d).open)$(d).close()});tutupNav();
   lErr(m||'');setTimeout(()=>$('lEmel').focus(),0);
 }
 function masuk(u){
-  user=u;$('login').hidden=true;$('app').hidden=false;
-  $('who').textContent=u.email;$('who').title=u.email;
+  user=u;ls(KKEY,'');$('login').hidden=true;$('app').hidden=false;
+  $('who').textContent=u.email;$('who').title=u.email;$('akaunB').hidden=!u.admin;
   ukurTop();setView(view);load();muatUnit();
 }
-const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel @moe-dl.edu.my dibenarkan.':m;
+const msgRalat=m=>/AKSES DITOLAK/i.test(m)?'Akses ditolak. Hanya emel DELIMa @moe-dl.edu.my dibenarkan.':m;
+const masaP=t=>new Date(t).toLocaleString('ms-MY',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+/** Papar keputusan logMasuk / sahkanKod. */
+function keputusan(r,senyap){
+  if(r.email){lEmel=r.email;ls(EKEY,r.email)}
+  lErr('');
+  if(r.status==='masuk'){simpanToken(r.token);$('lKod').value='';return masuk(r)}
+  $('app').hidden=true;$('login').hidden=false;
+  if(r.status==='menunggu'){
+    $('tInfo').textContent='Permohonan akses untuk '+r.email+' pada peranti ini '+(r.baharu?'telah dihantar dan ':'')+'sedang menunggu kelulusan admin'+(r.t?' (dihantar '+masaP(r.t)+')':'')+'. Selepas diluluskan, kod 6 digit akan dihantar ke emel anda.';
+    return panel('fTunggu');
+  }
+  if(r.status==='kod'){
+    $('lInfo').textContent=r.luput?'Permohonan anda telah diluluskan, tetapi kod sudah tamat tempoh. Tekan "Hantar semula kod".'
+      :(r.dihantar?'Kod 6 digit telah dihantar ke '+r.email+'.':'Permohonan anda telah diluluskan. Kod 6 digit telah dihantar ke '+r.email+'.')+' Semak peti masuk (atau folder spam), atau dapatkan kod daripada admin. Masukkan kod sekali sahaja; peranti ini akan diingat 30 hari.';
+    panel('fKod');if(!senyap)setTimeout(()=>$('lKod').focus(),0);return;
+  }
+  panel('fEmel');$('lEmel').value=r.email||$('lEmel').value;
+  if(r.status==='had')return lErr('Emel '+r.email+' sudah digunakan pada '+r.maks+' peranti (had maksimum). Minta admin batalkan salah satu peranti dahulu, kemudian mohon semula.');
+  if(r.status==='ditolak')return lErr('Permohonan akses '+r.email+' pada peranti ini telah ditolak oleh admin. Hubungi admin PPD Subis jika ini satu kesilapan.');
+  if(r.status==='tiada'&&r.tamat)return lErr('Tempoh 30 hari peranti ini telah tamat. Sila mohon akses semula.');
+}
 async function hantarKodUI(ev){
   ev.preventDefault();lErr('');
   const em=$('lEmel').value.trim().toLowerCase();
-  if(!/@moe-dl\.edu\.my$/.test(em))return lErr('Akses ditolak. Hanya emel @moe-dl.edu.my dibenarkan.');
-  const b=$('bHantar'),t=b.textContent;b.disabled=true;b.textContent='Menghantar...';
-  try{
-    await api('mintaKod',[em]);lEmel=em;
-    $('lInfo').textContent='Kod 6 digit telah dihantar ke '+em+'. Semak peti masuk (atau folder spam). Kod sah selama 10 minit.';
-    $('fEmel').hidden=true;$('fKod').hidden=false;$('lKod').value='';$('lKod').focus();
-  }catch(e){lErr(msgRalat(e.message))}
+  if(!/@moe-dl\.edu\.my$/.test(em))return lErr('Akses ditolak. Hanya emel DELIMa @moe-dl.edu.my dibenarkan.');
+  const b=$('bHantar'),t=b.textContent;b.disabled=true;b.textContent='Menyemak...';
+  try{keputusan(await api('logMasuk',[em,idPeranti(),true,labelPeranti()]))}
+  catch(e){lErr(msgRalat(e.message))}
+  finally{b.disabled=false;b.textContent=t}
+}
+async function semakStatusUI(semula){
+  const b=semula?$('bSemula'):$('bSemak'),t=b.textContent;b.disabled=true;b.textContent=semula?'Menghantar...':'Menyemak...';
+  try{const r=await api('logMasuk',[lEmel,idPeranti(),false,labelPeranti(),!!semula]);keputusan(r);
+    if(!semula&&r.status==='menunggu')toast('Masih menunggu kelulusan admin.')}
+  catch(e){lErr(msgRalat(e.message))}
   finally{b.disabled=false;b.textContent=t}
 }
 async function sahkanKodUI(ev){
@@ -546,16 +624,42 @@ async function sahkanKodUI(ev){
   const kod=$('lKod').value.replace(/\D/g,'');
   if(kod.length!==6)return lErr('Sila masukkan kod 6 digit.');
   const b=$('bSahkan'),t=b.textContent;b.disabled=true;b.textContent='Mengesahkan...';
-  try{
-    const r=await api('sahkanKod',[lEmel,kod,$('lIngat').checked]);
-    simpanToken(r.token);$('lKod').value='';masuk(r);
-  }catch(e){lErr(msgRalat(e.message));$('lKod').select()}
+  try{keputusan(await api('sahkanKod',[lEmel,idPeranti(),kod]))}
+  catch(e){lErr(msgRalat(e.message));$('lKod').select()}
   finally{b.disabled=false;b.textContent=t}
 }
 async function logKeluarUI(){
-  const t=token;simpanToken('');user=null;all=[];
+  const t=token;simpanToken('');user=null;all=[];ls(KKEY,'1');
   try{if(t&&window.google&&google.script)google.script.run.logKeluar(t)}catch(e){}
-  tunjukLogin('');toast('Anda telah log keluar.');
+  tunjukLogin('');toast('Anda telah log keluar. Peranti ini masih diingat; log masuk semula dengan emel sahaja.');
+}
+
+// ===== Pengurusan Akaun (admin) =====
+let AKAUN=null;
+function renderAkaun(){
+  const el=$('aB');
+  if(!AKAUN){el.innerHTML='<div class="sk"></div>';return}
+  const now=Date.now();
+  const grp=[
+    ['Menunggu kelulusan',AKAUN.filter(a=>a.s==='menunggu'),a=>`Mohon ${masaP(a.t)}`,a=>`<button class="btn p" data-a="lulusAkaun">Lulus</button><button class="btn t" data-a="tolakAkaun">Tolak</button>`],
+    ['Diluluskan, menunggu kod',AKAUN.filter(a=>a.s==='lulus'&&!a.v),a=>`Diluluskan ${masaP(a.lt)}${a.kodLuput?' · kod tamat tempoh':' · kod sah hingga '+masaP(a.kx)}`,a=>`${a.kod?`<span class="kd" title="Kod pengesahan">${esc(a.kod)}</span><button class="btn" data-salin="${esc(a.kod)}">Salin mesej</button>`:''}${a.kodLuput?'<button class="btn" data-a="lulusAkaun">Jana kod baharu</button>':''}<button class="btn t" data-a="padamAkaun">Batalkan</button>`],
+    ['Peranti aktif',AKAUN.filter(a=>a.v&&!a.tamat),a=>`Aktif hingga ${masaP(a.exp)} (${Math.max(0,Math.ceil((a.exp-now)/864e5))} hari lagi)`,a=>`<button class="btn t" data-a="padamAkaun">Batalkan akses</button>`],
+    ['Ditolak',AKAUN.filter(a=>a.s==='ditolak'),a=>`Ditolak ${masaP(a.dt)}`,a=>`<button class="btn" data-a="lulusAkaun">Lulus</button><button class="btn" data-a="padamAkaun" title="Padam supaya pengguna boleh memohon semula">Padam</button>`]
+  ];
+  el.innerHTML=(AKAUN.some(a=>a.kod)?'<p class="un">Jika pengguna tidak menerima emel, hantar kod di bawah melalui WhatsApp. Kod hanya sah pada peranti yang digunakan semasa memohon.</p>':'')+grp.map(([h,l,info,btn])=>`<section><h3>${h}<small>${l.length}</small></h3><div class="al">${l.length?l.map(a=>`<div class="ar" data-id="${esc(a.id)}"><div class="ai"><b>${esc(a.e)}</b><small>${esc(a.ua||'Peranti tidak diketahui')} · ${esc(info(a))} · ${a.maks?`${a.n}/${a.maks} peranti digunakan`:`${a.n} peranti (admin, tiada had)`}${a.oleh&&a.s!=='menunggu'?' · oleh '+esc(a.oleh):''}</small></div><div class="aa">${btn(a)}</div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`).join('');
+}
+async function muatAkaun(){try{AKAUN=(await api('senaraiAkaun')).akaun;renderAkaun()}catch(e){if(!e.sesi){$('aB').innerHTML='<div class="ae">'+esc(e.message)+'</div>'}}}
+function bukaAkaun(){if(!user||!user.admin)return;tutupNav();AKAUN=null;renderAkaun();$('dlgA').showModal();muatAkaun()}
+async function salinKod(b){
+  const a=AKAUN.find(x=>x.id===b.closest('[data-id]').dataset.id);
+  const t='Kod pengesahan Takwim SPBM PPD Subis untuk '+a.e+': '+a.kod+'. Masukkan kod ini pada peranti yang anda gunakan semasa memohon. Sah hingga '+masaP(a.kx)+'. Jangan kongsi kod ini.';
+  try{await navigator.clipboard.writeText(t);toast('Mesej dengan kod disalin. Tampal dalam WhatsApp.')}
+  catch(e){const r=document.createRange(),k=b.previousElementSibling;r.selectNodeContents(k);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Tidak dapat menyalin automatik. Kod '+a.kod+' telah dipilih.',false)}
+}
+async function opAkaun(fn,id,btn){
+  const bs=btn.closest('.aa').querySelectorAll('button');bs.forEach(b=>b.disabled=true);
+  try{const r=await api(fn,[id]);AKAUN=r.akaun;renderAkaun();toast(r.mesej||'Disimpan.')}
+  catch(e){bs.forEach(b=>b.disabled=false);if(!e.sesi)toast(e.message,false)}
 }
 
 async function load(){
@@ -1205,10 +1309,19 @@ function init(){
   $('sYa').onclick=()=>{sah=true;$('frm').requestSubmit()};
   $('sTunda').onclick=()=>{sembunyiSah();$('semak').scrollIntoView({behavior:'smooth',block:'center'});const c=$('sInfo').querySelector('.chip');(c||$('fMula')).focus()};
   $('fEmel').onsubmit=hantarKodUI;$('fKod').onsubmit=sahkanKodUI;
-  $('bTukar').onclick=()=>{$('fKod').hidden=true;$('fEmel').hidden=false;lErr('');$('lEmel').value=lEmel;$('lEmel').focus()};
+  $('bTukar').onclick=$('bTukar2').onclick=()=>{panel('fEmel');lErr('');$('lEmel').value=lEmel;$('lEmel').focus()};
+  $('bAdaKod').onclick=()=>{$('lInfo').textContent='Masukkan kod 6 digit yang dihantar ke '+lEmel+' atau yang diberikan oleh admin selepas permohonan diluluskan.';panel('fKod');$('lKod').focus()};
+  $('bSemak').onclick=()=>semakStatusUI(false);$('bSemula').onclick=()=>semakStatusUI(true);
+  $('akaunB').onclick=bukaAkaun;$('xA').onclick=()=>$('dlgA').close();$('aRef').onclick=muatAkaun;
+  $('aB').addEventListener('click',e=>{const c=e.target.closest('button[data-salin]');if(c)return salinKod(c);const b=e.target.closest('button[data-a]');if(b)opAkaun(b.dataset.a,b.closest('[data-id]').dataset.id,b)});
   $('lKod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
-  try{token=localStorage.getItem(TKEY)||''}catch(e){token=''}
-  if(!token)return tunjukLogin('');
+  token=ls(TKEY);lEmel=ls(EKEY);idPeranti();
+  const mulaSenyap=()=>{
+    // Peranti diingat: log masuk dengan emel tersimpan tanpa menaip apa-apa (kecuali selepas log keluar).
+    if(!lEmel||ls(KKEY))return tunjukLogin('');
+    api('logMasuk',[lEmel,idPeranti(),false]).then(r=>keputusan(r,true)).catch(e=>tunjukLogin(msgRalat(e.message)));
+  };
+  if(!token)return mulaSenyap();
   api('semakToken').then(masuk).catch(e=>{if(!e.sesi)tunjukLogin('Sesi tidak dapat disemak: '+e.message+' Muat semula halaman untuk cuba lagi.')});
 }
 document.addEventListener('DOMContentLoaded',init);
