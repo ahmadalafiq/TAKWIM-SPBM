@@ -54,3 +54,12 @@ Sekali sahaja selepas deploy:
 ## Nota: jangan tulis `//` dalam rentetan JavaScript di index.html
 
 Apps Script (HtmlService) menganggap `//` sebagai permulaan komen walaupun ia berada dalam rentetan, contohnya `'https://...'`. Baki baris itu dibuang dan halaman jadi kosong (ralat "Invalid or unexpected token"). Bina URL dengan `['https:','','hos.com','laluan'].join('/')`. URL dalam atribut HTML seperti `<link href="https://...">` tidak terjejas.
+
+## Import program dari Excel / CSV
+
+Bar sisi > **Import Excel / CSV**. Pengguna muat turun templat (`Program`, `Unit`, `Tempat`, `Tarikh Mula`,
+`Tarikh Tamat`, `PIC`), pilih fail, semak pratonton yang boleh diedit, kemudian simpan.
+- `importProgram` (Web.gs) menyimpan semua baris dalam satu tulisan Firebase. Jika satu baris tidak sah, tiada apa-apa disimpan.
+- Setiap import dilog di Firebase `takwim_import/<id>` (siapa, bila, fail, kunci program baharu, salinan asal program yang dikemas kini).
+- Program baharu ditanda `import_id`, `import_oleh`, `import_pada` dan dipaparkan dengan tag "Import".
+- `batalImport` memadam program baharu daripada import itu, memulihkan program yang dikemas kini, dan membuang baris berkaitan dalam Sheet Responses.
