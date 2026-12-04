@@ -51,7 +51,9 @@ Aliran (kod dalam `gas/Web.gs`):
    Kod yang sama dipaparkan kepada admin di Pengurusan Akaun (butang **Salin mesej**), supaya admin boleh
    menghantarnya melalui WhatsApp jika emel tidak sampai. Jika emel gagal, kelulusan tetap disimpan.
 4. Peranti diingat 30 hari. Selepas log keluar, log masuk semula dengan emel sahaja.
-5. Emel yang sama pada peranti lain = permohonan baharu yang perlu diluluskan.
+5. Emel yang sama pada peranti lain = permohonan baharu yang perlu diluluskan. Setiap pengguna boleh
+   menggunakan sehingga **2 peranti** (`MAKS_PERANTI`); peranti ke-3 ditolak sehingga admin membatalkan satu peranti.
+   Admin tiada had.
 6. Selepas 30 hari, pengguna perlu mohon akses semula.
 
 **Admin** = pemilik skrip (akaun yang menjalankan web app) dan sebarang emel dalam Script Property

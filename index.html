@@ -599,6 +599,7 @@ function keputusan(r,senyap){
     panel('fKod');if(!senyap)setTimeout(()=>$('lKod').focus(),0);return;
   }
   panel('fEmel');$('lEmel').value=r.email||$('lEmel').value;
+  if(r.status==='had')return lErr('Emel '+r.email+' sudah digunakan pada '+r.maks+' peranti (had maksimum). Minta admin batalkan salah satu peranti dahulu, kemudian mohon semula.');
   if(r.status==='ditolak')return lErr('Permohonan akses '+r.email+' pada peranti ini telah ditolak oleh admin. Hubungi admin PPD Subis jika ini satu kesilapan.');
   if(r.status==='tiada'&&r.tamat)return lErr('Tempoh 30 hari peranti ini telah tamat. Sila mohon akses semula.');
 }
@@ -645,7 +646,7 @@ function renderAkaun(){
     ['Peranti aktif',AKAUN.filter(a=>a.v&&!a.tamat),a=>`Aktif hingga ${masaP(a.exp)} (${Math.max(0,Math.ceil((a.exp-now)/864e5))} hari lagi)`,a=>`<button class="btn t" data-a="padamAkaun">Batalkan akses</button>`],
     ['Ditolak',AKAUN.filter(a=>a.s==='ditolak'),a=>`Ditolak ${masaP(a.dt)}`,a=>`<button class="btn" data-a="lulusAkaun">Lulus</button><button class="btn" data-a="padamAkaun" title="Padam supaya pengguna boleh memohon semula">Padam</button>`]
   ];
-  el.innerHTML=(AKAUN.some(a=>a.kod)?'<p class="un">Jika pengguna tidak menerima emel, hantar kod di bawah melalui WhatsApp. Kod hanya sah pada peranti yang digunakan semasa memohon.</p>':'')+grp.map(([h,l,info,btn])=>`<section><h3>${h}<small>${l.length}</small></h3><div class="al">${l.length?l.map(a=>`<div class="ar" data-id="${esc(a.id)}"><div class="ai"><b>${esc(a.e)}</b><small>${esc(a.ua||'Peranti tidak diketahui')} · ${esc(info(a))}${a.oleh&&a.s!=='menunggu'?' · oleh '+esc(a.oleh):''}</small></div><div class="aa">${btn(a)}</div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`).join('');
+  el.innerHTML=(AKAUN.some(a=>a.kod)?'<p class="un">Jika pengguna tidak menerima emel, hantar kod di bawah melalui WhatsApp. Kod hanya sah pada peranti yang digunakan semasa memohon.</p>':'')+grp.map(([h,l,info,btn])=>`<section><h3>${h}<small>${l.length}</small></h3><div class="al">${l.length?l.map(a=>`<div class="ar" data-id="${esc(a.id)}"><div class="ai"><b>${esc(a.e)}</b><small>${esc(a.ua||'Peranti tidak diketahui')} · ${esc(info(a))} · ${a.maks?`${a.n}/${a.maks} peranti digunakan`:`${a.n} peranti (admin, tiada had)`}${a.oleh&&a.s!=='menunggu'?' · oleh '+esc(a.oleh):''}</small></div><div class="aa">${btn(a)}</div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`).join('');
 }
 async function muatAkaun(){try{AKAUN=(await api('senaraiAkaun')).akaun;renderAkaun()}catch(e){if(!e.sesi){$('aB').innerHTML='<div class="ae">'+esc(e.message)+'</div>'}}}
 function bukaAkaun(){if(!user||!user.admin)return;tutupNav();AKAUN=null;renderAkaun();$('dlgA').showModal();muatAkaun()}

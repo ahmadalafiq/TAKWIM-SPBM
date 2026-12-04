@@ -12,6 +12,7 @@ var SESI_JAM = 6;
 var INGAT_HARI = 30;
 var KOD_JAM = 24;         // kod pengesahan sah selama ini selepas diluluskan
 var HAD_PERMINTAAN = 5;   // permohonan / hantar semula kod bagi setiap emel
+var MAKS_PERANTI = 2;     // peranti aktif bagi setiap pengguna (admin dikecualikan)
 var HAD_REKOD = 400;      // had rekod peranti (Script Properties terhad ~500 KB)
 var HAD_MINIT = 15;       // dalam tempoh ini
 var HAD_CUBAAN = 5;       // cubaan kod salah sebelum kod dibatalkan
@@ -83,6 +84,22 @@ function semuaAkses_() {
 
 function aktif_(rec) {
   return !!(rec && rec.s === 'lulus' && rec.v && rec.exp > Date.now());
+}
+
+/** Bilangan peranti yang menggunakan slot pengguna: aktif, atau diluluskan dan kod masih sah. */
+function kiraPeranti_(all, em, kecuali) {
+  var now = Date.now(), n = 0;
+  Object.keys(all).forEach(function (h) {
+    var r = all[h];
+    if (h === kecuali || !r || r.e !== em) return;
+    if (aktif_(r) || (r.s === 'lulus' && !r.v && r.kx > now)) n++;
+  });
+  return n;
+}
+
+function ralatHad_(em) {
+  return 'Emel ' + em + ' sudah digunakan pada ' + MAKS_PERANTI + ' peranti (had maksimum). ' +
+    'Batalkan salah satu peranti di Pengurusan Akaun dahulu.';
 }
 
 function hadPermintaan_(em) {
@@ -179,9 +196,13 @@ function logMasuk(email, peranti, mohon, ua, semula) {
     }
     if (mohon !== true) return { status: 'tiada', email: em, tamat: tamat };
 
-    hadPermintaan_(em);
     buangAksesTamat_();
-    if (Object.keys(semuaAkses_()).length >= HAD_REKOD) {
+    var semua = semuaAkses_();
+    if (!adalahAdmin_(em) && kiraPeranti_(semua, em) >= MAKS_PERANTI) {
+      return { status: 'had', email: em, maks: MAKS_PERANTI };
+    }
+    hadPermintaan_(em);
+    if (Object.keys(semua).length >= HAD_REKOD) {
       throw new Error('Terlalu banyak permohonan tertunggak. Sila hubungi admin.');
     }
     rec = { id: Utilities.getUuid().replace(/-/g, '').slice(0, 16), e: em, s: 'menunggu', t: now,
@@ -272,10 +293,11 @@ function logKeluar(token) {
 
 // ===== Pengurusan Akaun (admin sahaja) =====
 function senaraiAkaun_() {
-  var all = semuaAkses_(), now = Date.now();
+  var all = semuaAkses_(), now = Date.now(), kira = {};
   return Object.keys(all).map(function (h) {
     var r = all[h];
-    return { id: r.id, e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
+    if (!(r.e in kira)) kira[r.e] = kiraPeranti_(all, r.e);
+    return { id: r.id, n: kira[r.e], maks: adalahAdmin_(r.e) ? 0 : MAKS_PERANTI, e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
       v: !!r.v, exp: r.exp || 0, tamat: !!(r.v && !(r.exp > now)), kodLuput: !!(r.s === 'lulus' && !r.v && !(r.kx > now)),
       // Kod dipaparkan kepada admin sahaja (senaraiAkaun dilindungi wajibAdmin_).
       kod: r.s === 'lulus' && !r.v && r.kx > now ? r.k || '' : '', kx: r.kx || 0 };
@@ -299,6 +321,7 @@ function lulusAkaun(token, id) {
   return kunciAkses_(function () {
     var f = cariAkaun_(id), rec = f.rec;
     if (rec.v) throw new Error(rec.e + ' sudah aktif pada peranti ini.');
+    if (!adalahAdmin_(rec.e) && kiraPeranti_(semuaAkses_(), rec.e, f.h) >= MAKS_PERANTI) throw new Error(ralatHad_(rec.e));
     rec.s = 'lulus'; rec.lt = Date.now(); rec.oleh = admin; delete rec.dt;
     var ok = hantarKod_(rec);
     simpanAkses_(f.h, rec);
