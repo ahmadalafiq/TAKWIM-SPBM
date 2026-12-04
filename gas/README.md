@@ -38,18 +38,28 @@ dan mengemas kini deployment web app sedia ada, jadi URL kekal sama.
 6. Selepas itu, setiap perubahan di `main` akan dihantar sendiri. Untuk hantar secara manual:
    Actions > **Deploy ke Apps Script** > Run workflow.
 
-## Log masuk kod 6 digit melalui emel
+## Log masuk: mohon akses, kelulusan admin, kod 6 digit
 
 Web app dilaksanakan sebagai **Saya** dengan akses **Sesiapa sahaja** (`gas/appsscript.json`).
-Pengguna log masuk dengan kod 6 digit yang dihantar ke emel `@moe-dl.edu.my` sahaja,
-dengan pilihan "Ingat peranti ini selama 30 hari". Semua data (`senaraiProgram`, `tambahProgram`)
-melalui `wajibLogMasuk_(token)` di `gas/Web.gs`; Firebase dibaca/ditulis oleh Apps Script
-menggunakan Script Property `FIREBASE_SECRET`.
+Aliran (kod dalam `gas/Web.gs`):
 
-Sekali sahaja selepas deploy:
-1. Dalam editor Apps Script, pilih fungsi **`ujiEmel`** > Jalankan > Benarkan. Semak emel ujian diterima
-   dan Log menunjukkan "Firebase OK" serta "FIREBASE_SECRET ada". (Pencetus penyegerak juga perlukan kebenaran ini.)
-2. Untuk log keluar semua peranti: jalankan `logKeluarSemuaPeranti`.
+1. Pengguna masukkan emel DELIMa (`@moe-dl.edu.my` sahaja) dan tekan **Log masuk / mohon akses**.
+   Pelayar menjana pengenalan peranti rawak (disimpan dalam pelayar). Permohonan masuk ke senarai
+   admin, dan admin menerima emel makluman.
+2. Admin buka **Pengurusan Akaun** (bar sisi, hanya kelihatan kepada admin) dan tekan **Lulus** atau **Tolak**.
+3. Selepas lulus, kod 6 digit (sah 24 jam) dihantar ke emel pengguna. Pengguna masukkan kod itu sekali.
+4. Peranti diingat 30 hari. Selepas log keluar, log masuk semula dengan emel sahaja.
+5. Emel yang sama pada peranti lain = permohonan baharu yang perlu diluluskan.
+6. Selepas 30 hari, pengguna perlu mohon akses semula.
+
+**Admin** = pemilik skrip (akaun yang menjalankan web app) dan sebarang emel dalam Script Property
+`ADMIN_EMEL` (dipisah koma). Admin tidak perlu menunggu kelulusan: kod dihantar terus.
+Admin boleh **Batalkan akses** peranti aktif, atau **Padam** rekod yang ditolak supaya pengguna boleh memohon semula.
+
+Rekod peranti disimpan dalam Script Properties (`ak_...`), bukan Firebase. Fungsi editor
+`logKeluarSemuaPeranti` memadam semua rekod (semua pengguna perlu mohon semula).
+
+Sekali sahaja selepas deploy pertama: dalam editor Apps Script, jalankan **`ujiEmel`** > Benarkan.
 
 ## Nota: jangan tulis `//` dalam rentetan JavaScript di index.html
 
