@@ -168,8 +168,6 @@ body.vcal .flt{grid-template-columns:2fr 1fr 1.3fr}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}.side{transition:none}}
 
 /* ===== Modal hari ===== */
-dialog#dlgH{width:min(1040px,96vw);max-height:92vh}
-#dlgH[open]{display:flex;flex-direction:column}
 .hh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);border-top:4px solid var(--red)}
 .hm{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
 .hm .dd{font-size:2.2rem}
@@ -177,6 +175,7 @@ dialog#dlgH{width:min(1040px,96vw);max-height:92vh}
 .hm.sun .dd,.hm.sun h2{color:var(--red)}
 .hb{padding:14px 16px;overflow:auto;flex:1;background:#fafafb}
 .hl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+@media(min-width:761px){.hl{min-height:100%}}
 .hk{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:8px;display:grid;align-content:start;gap:6px;padding:8px;min-width:0}
 .hk>h3{margin:0 0 2px;font-size:.8rem;color:var(--lt);display:flex;align-items:center;gap:6px}
 .hk>h3 small{font-weight:600;color:var(--mute);background:var(--nb);border-radius:999px;padding:0 7px;font-size:.7rem}
@@ -191,8 +190,12 @@ dialog#dlgH{width:min(1040px,96vw);max-height:92vh}
 }
 
 /* ===== Dialog & borang ===== */
-dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.25)}
-dialog#dlg{width:min(720px,96vw)}
+/* Semua modal sama saiz */
+dialog{border:0;border-radius:12px;padding:0;width:min(1120px,96vw);height:min(820px,92vh);max-width:96vw;max-height:92vh;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog[open]{display:flex;flex-direction:column}
+dialog>.dh,dialog>.hh,dialog>.hf{flex:none}
+dialog>.f,dialog>.ub,dialog>.hb{flex:1;overflow:auto;min-height:0;align-content:start}
+.ub .ul{max-height:none}
 dialog::backdrop{background:rgba(20,24,33,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:1.05rem}
@@ -359,7 +362,7 @@ dialog#dlgI{width:min(1240px,98vw);max-height:94vh}
 <main>
   <section class="tools" aria-label="Tapisan">
     <div class="seg" id="seg">
-      <button data-p="akan">Akan datang</button><button data-p="minggu">Minggu ini</button><button data-p="bulan">Bulan ini</button><button data-p="depan">Bulan depan</button><button data-p="lepas">Telah lepas</button><button data-p="semua">Semua</button>
+      <button data-p="kini">Hari ini &ndash; Isnin depan</button><button data-p="akan">Akan datang</button><button data-p="minggu">Minggu ini</button><button data-p="bulan">Bulan ini</button><button data-p="depan">Bulan depan</button><button data-p="lepas">Telah lepas</button><button data-p="semua">Semua</button>
     </div>
     <div class="flt">
       <label>Cari program atau tempat<input id="q" type="search" placeholder="Taip untuk mencari"></label>
@@ -477,7 +480,7 @@ const nm=s=>s.toLowerCase().replace(/[\p{L}']+/gu,w=>LOW.includes(w)?w:w[0].toUp
 const tc=s=>{s=(s||'').trim();if(s!==s.toUpperCase())return s;return s.replace(/[\p{L}']+/gu,w=>{const l=w.toLowerCase();return LOW.includes(l)?l:(w.length>=5?l[0].toUpperCase()+l.slice(1):w)})};
 const fd=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
 const fds=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'});
-let all=[],user=null,token='',period='akan',tt,lEmel='';
+let all=[],user=null,token='',period='kini',tt,lEmel='';
 let view='senarai',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=null;
 try{if(localStorage.getItem('takwim_view')==='kalendar')view='kalendar'}catch(e){}
 const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
@@ -673,7 +676,8 @@ function render(){
   const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),W=(n.getDay()+6)%7;
   // Minggu bermula Isnin dan berakhir Ahad
   const T=new Date(y,m,d).getTime(),ws=new Date(y,m,d-W).getTime(),we=new Date(y,m,d-W+6).getTime(),me=new Date(y,m+1,0).getTime();
-  const R={akan:[T,1/0],minggu:[ws,we],bulan:[new Date(y,m,1).getTime(),me],depan:[new Date(y,m+1,1).getTime(),new Date(y,m+2,0).getTime()]};
+  const nM=new Date(y,m,d+(((8-n.getDay())%7)||7)).getTime();
+  const R={kini:[T,nM],akan:[T,1/0],minggu:[ws,we],bulan:[new Date(y,m,1).getTime(),me],depan:[new Date(y,m+1,1).getTime(),new Date(y,m+2,0).getTime()]};
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.p===period)));
 
   const pool=all.filter(base);
@@ -1159,7 +1163,7 @@ function init(){
   $('pk').innerHTML=PICS.map((x,i)=>`<label><input type="checkbox" value="${esc(x)}" id="pc${i}">${esc(nm(x))}</label>`).join('');
   document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{period=b.dataset.p;$('d1').value='';$('d2').value='';render()});
   ['q','fUnit','fPic','d1','d2'].forEach(i=>$(i).addEventListener(i==='q'?'input':'change',render));
-  $('rst').onclick=()=>{$('q').value='';$('fUnit').value='';$('fPic').value='';$('d1').value='';$('d2').value='';period='akan';render()};
+  $('rst').onclick=()=>{$('q').value='';$('fUnit').value='';$('fPic').value='';$('d1').value='';$('d2').value='';period='kini';render()};
   document.querySelectorAll('.side [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
   const mv=n=>{const d=new Date(cy,cm+n,1);cy=d.getFullYear();cm=d.getMonth();sel=null;renderCal()};
   $('cPrev').onclick=()=>mv(-1);$('cNext').onclick=()=>mv(1);
