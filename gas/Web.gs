@@ -17,6 +17,9 @@ var HAD_REKOD = 400;      // had rekod peranti (Script Properties terhad ~500 KB
 var HAD_MINIT = 15;       // dalam tempoh ini
 var HAD_CUBAAN = 5;       // cubaan kod salah sebelum kod dibatalkan
 var NAMA_SISTEM = 'Takwim SPBM PPD Subis';
+// Akses kekal awal: sha256 emel (bukan emel sebenar, kerana repo awam). Dimasukkan sekali ke senarai
+// Akses kekal (Script Property KEKAL_EMEL); selepas itu admin boleh tarik balik seperti akaun lain.
+var KEKAL_ASAS = ['31e287291bf2a6079375909e147659d4a5adc94937cd90dedf8e6359f670aac9'];
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
@@ -80,6 +83,36 @@ function semuaAkses_() {
     try { out[k.slice(3)] = JSON.parse(all[k]); } catch (e) {}
   });
   return out;
+}
+
+// ===== Akses kekal: log masuk dengan emel sahaja, tanpa kod, tanpa had 30 hari / had peranti =====
+function senaraiKekal_() {
+  var raw = PropertiesService.getScriptProperties().getProperty('KEKAL_EMEL');
+  try { var m = raw ? JSON.parse(raw) : {}; return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; }
+}
+
+function simpanKekal_(m) {
+  PropertiesService.getScriptProperties().setProperty('KEKAL_EMEL', JSON.stringify(m));
+}
+
+function adalahKekal_(em) {
+  if (!em) return false;
+  var m = senaraiKekal_();
+  if (m[em]) return true;
+  var h = hash_(em);
+  if (KEKAL_ASAS.indexOf(h) < 0) return false;
+  // Semai sekali sahaja: jika admin sudah tarik balik, jangan tambah semula.
+  var props = PropertiesService.getScriptProperties(), disemai = [];
+  try { disemai = JSON.parse(props.getProperty('KEKAL_DISEMAI') || '[]'); } catch (e) {}
+  if (disemai.indexOf(h) >= 0) return false;
+  return kunciAkses_(function () {
+    var m2 = senaraiKekal_();
+    m2[em] = { t: Date.now(), oleh: 'tetapan awal' };
+    simpanKekal_(m2);
+    disemai.push(h);
+    props.setProperty('KEKAL_DISEMAI', JSON.stringify(disemai));
+    return true;
+  });
 }
 
 function aktif_(rec) {
@@ -157,7 +190,7 @@ function maklumAdmin_(rec) {
 function buatSesi_(em, h) {
   var token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
   CacheService.getScriptCache().put('tok_' + token, JSON.stringify({ e: em, h: h }), SESI_JAM * 3600);
-  return { status: 'masuk', token: token, email: em, admin: adalahAdmin_(em) };
+  return { status: 'masuk', token: token, email: em, admin: adalahAdmin_(em), kekal: h === 'kekal' };
 }
 
 function semakPeranti_(peranti) {
@@ -175,7 +208,9 @@ function semakPeranti_(peranti) {
 function logMasuk(email, peranti, mohon, ua, semula) {
   var em = emelSah_(email);
   if (!em) throw ralatDomain_();
-  var h = hash_(em + '|' + semakPeranti_(peranti));
+  semakPeranti_(peranti);
+  if (adalahKekal_(em)) return buatSesi_(em, 'kekal');  // akses kekal: tiada kod / kelulusan
+  var h = hash_(em + '|' + peranti);
   return kunciAkses_(function () {
     var rec = bacaAkses_(h), now = Date.now(), tamat = false;
     if (aktif_(rec)) return buatSesi_(em, h);
@@ -223,7 +258,9 @@ function logMasuk(email, peranti, mohon, ua, semula) {
 function sahkanKod(email, peranti, kod) {
   var em = emelSah_(email);
   if (!em) throw ralatDomain_();
-  var h = hash_(em + '|' + semakPeranti_(peranti));
+  semakPeranti_(peranti);
+  if (adalahKekal_(em)) return buatSesi_(em, 'kekal');
+  var h = hash_(em + '|' + peranti);
   return kunciAkses_(function () {
     var rec = bacaAkses_(h), now = Date.now();
     if (aktif_(rec)) return buatSesi_(em, h);
@@ -266,7 +303,7 @@ function wajibLogMasuk_(token) {
     var s = null;
     try { s = JSON.parse(cache.get('tok_' + token) || 'null'); } catch (e) {}
     if (s && s.h && emelSah_(s.e)) {
-      if (aktif_(bacaAkses_(s.h))) return s.e;   // admin mungkin telah membatalkan peranti ini
+      if (s.h === 'kekal' ? adalahKekal_(s.e) : aktif_(bacaAkses_(s.h))) return s.e;   // admin mungkin telah membatalkan / tarik balik
       cache.remove('tok_' + token);
     }
   }
@@ -281,7 +318,7 @@ function wajibAdmin_(token) {
 
 function semakToken(token) {
   var em = wajibLogMasuk_(token);
-  return { email: em, admin: adalahAdmin_(em) };
+  return { email: em, admin: adalahAdmin_(em), kekal: adalahKekal_(em) };
 }
 
 /** Tamatkan sesi. Peranti kekal diingat: log masuk semula dengan emel sahaja. */
@@ -293,11 +330,11 @@ function logKeluar(token) {
 
 // ===== Pengurusan Akaun (admin sahaja) =====
 function senaraiAkaun_() {
-  var all = semuaAkses_(), now = Date.now(), kira = {};
+  var all = semuaAkses_(), now = Date.now(), kira = {}, kekal = senaraiKekal_();
   return Object.keys(all).map(function (h) {
     var r = all[h];
     if (!(r.e in kira)) kira[r.e] = kiraPeranti_(all, r.e);
-    return { id: r.id, n: kira[r.e], maks: adalahAdmin_(r.e) ? 0 : MAKS_PERANTI, e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
+    return { id: r.id, n: kira[r.e], maks: adalahAdmin_(r.e) || kekal[r.e] ? 0 : MAKS_PERANTI, kk: !!kekal[r.e], e: r.e, s: r.s, t: r.t, ua: r.ua || '', lt: r.lt || 0, dt: r.dt || 0, oleh: r.oleh || '',
       v: !!r.v, exp: r.exp || 0, tamat: !!(r.v && !(r.exp > now)), kodLuput: !!(r.s === 'lulus' && !r.v && !(r.kx > now)),
       // Kod dipaparkan kepada admin sahaja (senaraiAkaun dilindungi wajibAdmin_).
       kod: r.s === 'lulus' && !r.v && r.kx > now ? r.k || '' : '', kx: r.kx || 0 };
@@ -311,9 +348,52 @@ function cariAkaun_(id) {
   throw new Error('Rekod ini sudah tiada. Muat semula senarai.');
 }
 
+/** Jawapan standard Pengurusan Akaun: senarai peranti + senarai akses kekal. */
+function balasAkaun_(mesej) {
+  var m = senaraiKekal_(), admin = senaraiAdmin_();
+  var kekal = Object.keys(m).map(function (e) {
+    return { e: e, t: m[e].t || 0, oleh: m[e].oleh || '', admin: admin.indexOf(e) >= 0 };
+  }).sort(function (a, b) { return a.e < b.e ? -1 : 1; });
+  return { akaun: senaraiAkaun_(), kekal: kekal, mesej: mesej || '' };
+}
+
 function senaraiAkaun(token) {
+  adalahKekal_(wajibAdmin_(token));   // semai akses kekal awal jika admin itu sendiri
+  return balasAkaun_();
+}
+
+/** Tambah akaun baharu sebagai Akses kekal, atau tukar akaun sedia ada kepada Akses kekal. */
+function tambahKekal(token, email) {
+  var admin = wajibAdmin_(token);
+  var em = emelSah_(email);
+  if (!em) throw new Error('Emel tidak sah. Hanya emel @' + DOMAIN_DIBENARKAN.join(' atau @') + ' dibenarkan.');
+  return kunciAkses_(function () {
+    var m = senaraiKekal_();
+    if (m[em]) throw new Error(em + ' sudah mempunyai Akses kekal.');
+    if (Object.keys(m).length >= 200) throw new Error('Senarai Akses kekal sudah penuh (200).');
+    m[em] = { t: Date.now(), oleh: admin };
+    simpanKekal_(m);
+    // Permohonan yang belum selesai untuk emel ini tidak diperlukan lagi.
+    var props = PropertiesService.getScriptProperties(), all = semuaAkses_();
+    Object.keys(all).forEach(function (h) {
+      var r = all[h];
+      if (r && r.e === em && !r.v) props.deleteProperty('ak_' + h);
+    });
+    return balasAkaun_(em + ' kini mempunyai Akses kekal. Log masuk dengan emel sahaja pada mana-mana peranti.');
+  });
+}
+
+/** Tarik balik Akses kekal. Sesi kekal yang sedang dibuka tamat serta-merta. */
+function tarikKekal(token, email) {
   wajibAdmin_(token);
-  return { akaun: senaraiAkaun_() };
+  var em = String(email || '').toLowerCase().trim();
+  return kunciAkses_(function () {
+    var m = senaraiKekal_();
+    if (!m[em]) throw new Error(em + ' tiada dalam senarai Akses kekal. Muat semula senarai.');
+    delete m[em];
+    simpanKekal_(m);
+    return balasAkaun_('Akses kekal ' + em + ' ditarik balik. Pengguna ini perlu memohon akses biasa (dengan kod) untuk log masuk semula.');
+  });
 }
 
 function lulusAkaun(token, id) {
@@ -325,9 +405,9 @@ function lulusAkaun(token, id) {
     rec.s = 'lulus'; rec.lt = Date.now(); rec.oleh = admin; delete rec.dt;
     var ok = hantarKod_(rec);
     simpanAkses_(f.h, rec);
-    return { akaun: senaraiAkaun_(), mesej: ok
+    return balasAkaun_(ok
       ? 'Diluluskan. Kod ' + rec.k + ' dihantar ke ' + rec.e + '. Kod juga dipaparkan di sini.'
-      : 'Diluluskan, tetapi emel gagal. Hantar kod ' + rec.k + ' kepada pengguna melalui WhatsApp.' };
+      : 'Diluluskan, tetapi emel gagal. Hantar kod ' + rec.k + ' kepada pengguna melalui WhatsApp.');
   });
 }
 
@@ -344,7 +424,7 @@ function tolakAkaun(token, id) {
         body: 'Permohonan akses anda ke ' + NAMA_SISTEM + ' tidak diluluskan. Sila hubungi admin PPD Subis jika ini satu kesilapan.',
         name: NAMA_SISTEM });
     } catch (e) { console.error('Emel penolakan gagal: ' + e); }
-    return { akaun: senaraiAkaun_(), mesej: 'Permohonan ' + rec.e + ' ditolak.' };
+    return balasAkaun_('Permohonan ' + rec.e + ' ditolak.');
   });
 }
 
@@ -354,7 +434,7 @@ function padamAkaun(token, id) {
   return kunciAkses_(function () {
     var f = cariAkaun_(id);
     PropertiesService.getScriptProperties().deleteProperty('ak_' + f.h);
-    return { akaun: senaraiAkaun_(), mesej: 'Rekod ' + f.rec.e + ' dipadam.' };
+    return balasAkaun_('Rekod ' + f.rec.e + ' dipadam.');
   });
 }
 

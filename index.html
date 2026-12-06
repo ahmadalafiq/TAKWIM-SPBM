@@ -319,6 +319,8 @@ dialog::backdrop{background:rgba(20,24,33,.55)}
 .ar .aa{display:flex;gap:6px;flex-wrap:wrap}.ar .btn{padding:5px 12px;font-size:.82rem}
 .ar .btn.t{color:var(--red-d)}
 .ae{padding:12px;color:var(--mute);font-size:.85rem}
+.bk{display:inline-block;vertical-align:1px;margin-left:6px;background:var(--gb);color:var(--g);border-radius:999px;padding:1px 8px;font-size:.7rem;font-weight:700;letter-spacing:.02em}
+.akf{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.akf input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.akf .btn{padding:7px 14px}
 .kd{font:700 1.05rem/1 ui-monospace,monospace;letter-spacing:.15em;background:var(--bb);color:var(--b);border-radius:6px;padding:7px 10px;align-self:center;user-select:all}
 </style>
 </head>
@@ -635,20 +637,27 @@ async function logKeluarUI(){
 }
 
 // ===== Pengurusan Akaun (admin) =====
-let AKAUN=null;
+let AKAUN=null,KEKAL=[];
+const lencana='<span class="bk" title="Akses kekal: log masuk dengan emel sahaja">Kekal</span>';
 function renderAkaun(){
   const el=$('aB');
   if(!AKAUN){el.innerHTML='<div class="sk"></div>';return}
   const now=Date.now();
+  const kekalHtml=`<section><h3>Akses kekal<small>${KEKAL.length}</small></h3>
+<p class="un">Akaun Akses kekal log masuk dengan emel sahaja pada mana-mana peranti: tiada kod, tiada had 30 hari dan tiada had peranti. Sesiapa yang menaip emel ini boleh masuk, jadi beri hanya kepada akaun yang perlu.</p>
+<form class="akf" id="fKekal"><input type="email" id="kEmel" placeholder="nama@moe-dl.edu.my" autocomplete="off" required aria-label="Emel untuk Akses kekal"><button class="btn p" type="submit">Tambah Akses kekal</button></form>
+<div class="al">${KEKAL.length?KEKAL.map(k=>`<div class="ar" data-e="${esc(k.e)}"><div class="ai"><b>${esc(k.e)}${lencana}</b><small>Ditambah ${k.t?masaP(k.t):'-'}${k.oleh?' oleh '+esc(k.oleh):''}${k.admin?' · admin':''}</small></div><div class="aa"><button class="btn t" data-k="tarikKekal">Tarik balik</button></div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`;
+  const jadiKekal=a=>a.kk?'':`<button class="btn" data-k="tambahKekal" title="Log masuk dengan emel sahaja pada mana-mana peranti">Jadikan kekal</button>`;
   const grp=[
-    ['Menunggu kelulusan',AKAUN.filter(a=>a.s==='menunggu'),a=>`Mohon ${masaP(a.t)}`,a=>`<button class="btn p" data-a="lulusAkaun">Lulus</button><button class="btn t" data-a="tolakAkaun">Tolak</button>`],
-    ['Diluluskan, menunggu kod',AKAUN.filter(a=>a.s==='lulus'&&!a.v),a=>`Diluluskan ${masaP(a.lt)}${a.kodLuput?' · kod tamat tempoh':' · kod sah hingga '+masaP(a.kx)}`,a=>`${a.kod?`<span class="kd" title="Kod pengesahan">${esc(a.kod)}</span><button class="btn" data-salin="${esc(a.kod)}">Salin mesej</button>`:''}${a.kodLuput?'<button class="btn" data-a="lulusAkaun">Jana kod baharu</button>':''}<button class="btn t" data-a="padamAkaun">Batalkan</button>`],
-    ['Peranti aktif',AKAUN.filter(a=>a.v&&!a.tamat),a=>`Aktif hingga ${masaP(a.exp)} (${Math.max(0,Math.ceil((a.exp-now)/864e5))} hari lagi)`,a=>`<button class="btn t" data-a="padamAkaun">Batalkan akses</button>`],
+    ['Menunggu kelulusan',AKAUN.filter(a=>a.s==='menunggu'),a=>`Mohon ${masaP(a.t)}`,a=>`<button class="btn p" data-a="lulusAkaun">Lulus</button><button class="btn t" data-a="tolakAkaun">Tolak</button>${jadiKekal(a)}`],
+    ['Diluluskan, menunggu kod',AKAUN.filter(a=>a.s==='lulus'&&!a.v),a=>`Diluluskan ${masaP(a.lt)}${a.kodLuput?' · kod tamat tempoh':' · kod sah hingga '+masaP(a.kx)}`,a=>`${a.kod?`<span class="kd" title="Kod pengesahan">${esc(a.kod)}</span><button class="btn" data-salin="${esc(a.kod)}">Salin mesej</button>`:''}${a.kodLuput?'<button class="btn" data-a="lulusAkaun">Jana kod baharu</button>':''}${jadiKekal(a)}<button class="btn t" data-a="padamAkaun">Batalkan</button>`],
+    ['Peranti aktif',AKAUN.filter(a=>a.v&&!a.tamat),a=>`Aktif hingga ${masaP(a.exp)} (${Math.max(0,Math.ceil((a.exp-now)/864e5))} hari lagi)`,a=>`${jadiKekal(a)}<button class="btn t" data-a="padamAkaun">Batalkan akses</button>`],
     ['Ditolak',AKAUN.filter(a=>a.s==='ditolak'),a=>`Ditolak ${masaP(a.dt)}`,a=>`<button class="btn" data-a="lulusAkaun">Lulus</button><button class="btn" data-a="padamAkaun" title="Padam supaya pengguna boleh memohon semula">Padam</button>`]
   ];
-  el.innerHTML=(AKAUN.some(a=>a.kod)?'<p class="un">Jika pengguna tidak menerima emel, hantar kod di bawah melalui WhatsApp. Kod hanya sah pada peranti yang digunakan semasa memohon.</p>':'')+grp.map(([h,l,info,btn])=>`<section><h3>${h}<small>${l.length}</small></h3><div class="al">${l.length?l.map(a=>`<div class="ar" data-id="${esc(a.id)}"><div class="ai"><b>${esc(a.e)}</b><small>${esc(a.ua||'Peranti tidak diketahui')} · ${esc(info(a))} · ${a.maks?`${a.n}/${a.maks} peranti digunakan`:`${a.n} peranti (admin, tiada had)`}${a.oleh&&a.s!=='menunggu'?' · oleh '+esc(a.oleh):''}</small></div><div class="aa">${btn(a)}</div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`).join('');
+  el.innerHTML=(AKAUN.some(a=>a.kod)?'<p class="un">Jika pengguna tidak menerima emel, hantar kod di bawah melalui WhatsApp. Kod hanya sah pada peranti yang digunakan semasa memohon.</p>':'')+kekalHtml+grp.map(([h,l,info,btn])=>`<section><h3>${h}<small>${l.length}</small></h3><div class="al">${l.length?l.map(a=>`<div class="ar" data-id="${esc(a.id)}" data-e="${esc(a.e)}"><div class="ai"><b>${esc(a.e)}${a.kk?lencana:''}</b><small>${esc(a.ua||'Peranti tidak diketahui')} · ${esc(info(a))} · ${a.maks?`${a.n}/${a.maks} peranti digunakan`:a.kk?'Akses kekal, tiada had peranti':`${a.n} peranti (admin, tiada had)`}${a.oleh&&a.s!=='menunggu'?' · oleh '+esc(a.oleh):''}</small></div><div class="aa">${btn(a)}</div></div>`).join(''):'<div class="ae">Tiada.</div>'}</div></section>`).join('');
 }
-async function muatAkaun(){try{AKAUN=(await api('senaraiAkaun')).akaun;renderAkaun()}catch(e){if(!e.sesi){$('aB').innerHTML='<div class="ae">'+esc(e.message)+'</div>'}}}
+function setAkaun(r){AKAUN=r.akaun;KEKAL=r.kekal||[];renderAkaun()}
+async function muatAkaun(){try{setAkaun(await api('senaraiAkaun'))}catch(e){if(!e.sesi){$('aB').innerHTML='<div class="ae">'+esc(e.message)+'</div>'}}}
 function bukaAkaun(){if(!user||!user.admin)return;tutupNav();AKAUN=null;renderAkaun();$('dlgA').showModal();muatAkaun()}
 async function salinKod(b){
   const a=AKAUN.find(x=>x.id===b.closest('[data-id]').dataset.id);
@@ -657,9 +666,15 @@ async function salinKod(b){
   catch(e){const r=document.createRange(),k=b.previousElementSibling;r.selectNodeContents(k);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Tidak dapat menyalin automatik. Kod '+a.kod+' telah dipilih.',false)}
 }
 async function opAkaun(fn,id,btn){
-  const bs=btn.closest('.aa').querySelectorAll('button');bs.forEach(b=>b.disabled=true);
-  try{const r=await api(fn,[id]);AKAUN=r.akaun;renderAkaun();toast(r.mesej||'Disimpan.')}
-  catch(e){bs.forEach(b=>b.disabled=false);if(!e.sesi)toast(e.message,false)}
+  const bs=btn.closest('.aa,.akf').querySelectorAll('button');bs.forEach(b=>b.disabled=true);
+  try{const r=await api(fn,[id]);setAkaun(r);toast(r.mesej||'Disimpan.');return true}
+  catch(e){bs.forEach(b=>b.disabled=false);if(!e.sesi)toast(e.message,false);return false}
+}
+function tambahKekalUI(ev){
+  ev.preventDefault();
+  const em=$('kEmel').value.trim().toLowerCase();
+  if(!/^[^\s@]+@moe-dl\.edu\.my$/.test(em))return toast('Hanya emel @moe-dl.edu.my dibenarkan.',false);
+  opAkaun('tambahKekal',em,ev.target.querySelector('button'));
 }
 
 async function load(){
@@ -1313,7 +1328,8 @@ function init(){
   $('bAdaKod').onclick=()=>{$('lInfo').textContent='Masukkan kod 6 digit yang dihantar ke '+lEmel+' atau yang diberikan oleh admin selepas permohonan diluluskan.';panel('fKod');$('lKod').focus()};
   $('bSemak').onclick=()=>semakStatusUI(false);$('bSemula').onclick=()=>semakStatusUI(true);
   $('akaunB').onclick=bukaAkaun;$('xA').onclick=()=>$('dlgA').close();$('aRef').onclick=muatAkaun;
-  $('aB').addEventListener('click',e=>{const c=e.target.closest('button[data-salin]');if(c)return salinKod(c);const b=e.target.closest('button[data-a]');if(b)opAkaun(b.dataset.a,b.closest('[data-id]').dataset.id,b)});
+  $('aB').addEventListener('click',e=>{const c=e.target.closest('button[data-salin]');if(c)return salinKod(c);const b=e.target.closest('button[data-a]');if(b)return opAkaun(b.dataset.a,b.closest('[data-id]').dataset.id,b);const k=e.target.closest('button[data-k]');if(k)opAkaun(k.dataset.k,k.closest('[data-e]').dataset.e,k)});
+  $('aB').addEventListener('submit',e=>{if(e.target.id==='fKekal')tambahKekalUI(e)});
   $('lKod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
   token=ls(TKEY);lEmel=ls(EKEY);idPeranti();
   const mulaSenyap=()=>{
