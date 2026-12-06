@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'TakwimSPBM_index.html'
+      - 'TakwimSPBM_Index.html'
       - 'gas/**'
       - '.github/workflows/gas-deploy.yml'
   workflow_dispatch:
@@ -52,8 +52,10 @@ jobs:
         if: steps.sedia.outputs.jalan == 'true'
         run: |
           mkdir -p build
-          find gas -maxdepth 1 -type f \( -name '*.gs' -o -name '*.html' -o -name 'appsscript.json' \) ! -name 'index.dari-gas.html' -exec cp {} build/ \;
-          cp TakwimSPBM_index.html build/TakwimSPBM_index.html
+          find gas -maxdepth 1 -type f \( -name '*.gs' -o -name '*.html' -o -name 'appsscript.json' \) ! -name 'index.dari-gas.html' ! -name 'TakwimSPBM_Code.gs' -exec cp {} build/ \;
+          # Nama fail dalam repo ada awalan TakwimSPBM_, tetapi dalam editor Apps Script kekal Code dan index
+          cp gas/TakwimSPBM_Code.gs build/Code.gs
+          cp TakwimSPBM_Index.html build/index.html
           printf '{"scriptId":"%s","rootDir":"build","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
           ls -la build
 
@@ -63,12 +65,12 @@ jobs:
           mkdir -p /tmp/semasa && cd /tmp/semasa
           printf '{"scriptId":"%s","rootDir":".","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
           npx -y @google/clasp@2.4.2 pull
-          # Nama lama yang sengaja ditukar (Code.gs -> TakwimSPBM_Code.gs, index.html -> TakwimSPBM_index.html)
-          DITUKAR_NAMA=" Code.gs index.html "
+          # Fail ujian lama yang sengaja dibuang dari Apps Script (nama kekal Code dan index)
+          DIBUANG=" TakwimSPBM_Code.gs TakwimSPBM_index.html "
           hilang=""
           for f in *; do
             [ "$f" = ".clasp.json" ] && continue
-            case "$DITUKAR_NAMA" in *" $f "*) continue;; esac
+            case "$DIBUANG" in *" $f "*) continue;; esac
             [ -f "$GITHUB_WORKSPACE/build/$f" ] || hilang="$hilang $f"
           done
           if [ -n "$hilang" ]; then

@@ -1,12 +1,12 @@
 # Hos Takwim di Google Apps Script (auto dari GitHub)
 
-Kod disimpan di GitHub. Setiap kali `main` berubah (`TakwimSPBM_index.html` atau folder `gas/`),
+Kod disimpan di GitHub. Setiap kali `main` berubah (`TakwimSPBM_Index.html` atau folder `gas/`),
 GitHub Action **Deploy ke Apps Script** menghantar kod ke projek Apps Script
 **TAKWIM SPBM** (Script ID `118h8MCZdUQb6kR1aw2IS8r1uBvwoZL7nyLQyR-vjIGZCDozPvzssZd51`)
 dan mengemas kini deployment web app sedia ada, jadi URL kekal sama.
 
-- `TakwimSPBM_index.html` di akar repo = paparan web app (dihantar dengan nama yang sama ke Apps Script).
-- `gas/` = fail pelayan Apps Script (`TakwimSPBM_Code.gs`, `Web.gs`, `appsscript.json`, dll.), termasuk skrip
+- `TakwimSPBM_Index.html` di akar repo = paparan web app (dihantar sebagai `index` dalam Apps Script).
+- `gas/` = fail pelayan Apps Script (`TakwimSPBM_Code.gs` dihantar sebagai `Code`, `Web.gs`, `appsscript.json`, dll.), termasuk skrip
   penyegerak Sheet ↔ Firebase dan fungsi `tarikDataBaruDariFirebase` yang digunakan oleh pencetus.
 
 ## Pengamanan
@@ -65,7 +65,7 @@ Rekod peranti disimpan dalam Script Properties (`ak_...`), bukan Firebase. Fungs
 
 Sekali sahaja selepas deploy pertama: dalam editor Apps Script, jalankan **`ujiEmel`** > Benarkan.
 
-## Nota: jangan tulis `//` dalam rentetan JavaScript di TakwimSPBM_index.html
+## Nota: jangan tulis `//` dalam rentetan JavaScript di TakwimSPBM_Index.html
 
 Apps Script (HtmlService) menganggap `//` sebagai permulaan komen walaupun ia berada dalam rentetan, contohnya `'https://...'`. Baki baris itu dibuang dan halaman jadi kosong (ralat "Invalid or unexpected token"). Bina URL dengan `['https:','','hos.com','laluan'].join('/')`. URL dalam atribut HTML seperti `<link href="https://...">` tidak terjejas.
 
