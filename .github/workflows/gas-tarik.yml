@@ -34,7 +34,9 @@ jobs:
           git checkout -B gas-tarik
           for f in /tmp/tarik/*; do
             n=$(basename "$f")
-            if [ "$n" = "index.html" ]; then cp "$f" gas/index.dari-gas.html; else cp "$f" "gas/$n"; fi
+            if [ "$n" = "index.html" ]; then cp "$f" gas/index.dari-gas.html
+            elif [ "$n" = "Code.gs" ]; then cp "$f" gas/TakwimSPBM_Code.gs
+            else cp "$f" "gas/$n"; fi
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

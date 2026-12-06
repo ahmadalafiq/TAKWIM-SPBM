@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
+      - 'TakwimSPBM_Index.html'
       - 'gas/**'
       - '.github/workflows/gas-deploy.yml'
   workflow_dispatch:
@@ -36,8 +36,8 @@ jobs:
             echo "::warning::Secret CLASPRC_JSON belum ditetapkan, deploy dilangkau. Lihat gas/README.md."
             echo "jalan=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if [ ! -f gas/Code.gs ] || [ ! -f gas/appsscript.json ]; then
-            echo "::error::gas/Code.gs atau gas/appsscript.json tiada. Jalankan 'Tarik kod dari Apps Script' dan merge dahulu supaya skrip penyegerak tidak terpadam."
+          if [ ! -f gas/TakwimSPBM_Code.gs ] || [ ! -f gas/appsscript.json ]; then
+            echo "::error::gas/TakwimSPBM_Code.gs atau gas/appsscript.json tiada. Jalankan 'Tarik kod dari Apps Script' dan merge dahulu supaya skrip penyegerak tidak terpadam."
             exit 1
           fi
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
@@ -52,8 +52,10 @@ jobs:
         if: steps.sedia.outputs.jalan == 'true'
         run: |
           mkdir -p build
-          find gas -maxdepth 1 -type f \( -name '*.gs' -o -name '*.html' -o -name 'appsscript.json' \) ! -name 'index.dari-gas.html' -exec cp {} build/ \;
-          cp index.html build/index.html
+          find gas -maxdepth 1 -type f \( -name '*.gs' -o -name '*.html' -o -name 'appsscript.json' \) ! -name 'index.dari-gas.html' ! -name 'TakwimSPBM_Code.gs' -exec cp {} build/ \;
+          # Nama fail dalam repo ada awalan TakwimSPBM_, tetapi dalam editor Apps Script kekal Code dan index
+          cp gas/TakwimSPBM_Code.gs build/Code.gs
+          cp TakwimSPBM_Index.html build/index.html
           printf '{"scriptId":"%s","rootDir":"build","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
           ls -la build
 
@@ -63,9 +65,12 @@ jobs:
           mkdir -p /tmp/semasa && cd /tmp/semasa
           printf '{"scriptId":"%s","rootDir":".","fileExtension":"gs"}' "$SCRIPT_ID" > .clasp.json
           npx -y @google/clasp@2.4.2 pull
+          # Fail ujian lama yang sengaja dibuang dari Apps Script (nama kekal Code dan index)
+          DIBUANG=" TakwimSPBM_Code.gs TakwimSPBM_index.html "
           hilang=""
           for f in *; do
             [ "$f" = ".clasp.json" ] && continue
+            case "$DIBUANG" in *" $f "*) continue;; esac
             [ -f "$GITHUB_WORKSPACE/build/$f" ] || hilang="$hilang $f"
           done
           if [ -n "$hilang" ]; then
