@@ -7,7 +7,7 @@
  * CARA PASANG:
  * 1. Buka Google Sheet anda.
  * 2. Klik menu Extensions > Apps Script.
- * 3. Padam apa-apa kod sedia ada dalam Code.gs, dan paste SEMUA
+ * 3. Padam apa-apa kod sedia ada dalam TakwimSPBM_Code.gs, dan paste SEMUA
  *    kandungan fail ini.
  * 4. Tukar nilai FIREBASE_DATABASE_URL di bawah jika berbeza.
  * 5. Susunan lajur Sheet anda hendaklah ikut turutan (header sebenar):

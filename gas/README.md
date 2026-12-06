@@ -1,16 +1,16 @@
 # Hos Takwim di Google Apps Script (auto dari GitHub)
 
-Kod disimpan di GitHub. Setiap kali `main` berubah (`index.html` atau folder `gas/`),
+Kod disimpan di GitHub. Setiap kali `main` berubah (`TakwimSPBM_index.html` atau folder `gas/`),
 GitHub Action **Deploy ke Apps Script** menghantar kod ke projek Apps Script
 **TAKWIM SPBM** (Script ID `118h8MCZdUQb6kR1aw2IS8r1uBvwoZL7nyLQyR-vjIGZCDozPvzssZd51`)
 dan mengemas kini deployment web app sedia ada, jadi URL kekal sama.
 
-- `index.html` di akar repo = paparan web app (dihantar sebagai `index.html` dalam Apps Script).
-- `gas/` = fail pelayan Apps Script (`Code.gs`, `appsscript.json`, dll.), termasuk skrip
+- `TakwimSPBM_index.html` di akar repo = paparan web app (dihantar dengan nama yang sama ke Apps Script).
+- `gas/` = fail pelayan Apps Script (`TakwimSPBM_Code.gs`, `Web.gs`, `appsscript.json`, dll.), termasuk skrip
   penyegerak Sheet ↔ Firebase dan fungsi `tarikDataBaruDariFirebase` yang digunakan oleh pencetus.
 
 ## Pengamanan
-- Deploy **tidak akan berjalan** sehingga `gas/Code.gs` wujud dalam repo (elak skrip penyegerak terpadam).
+- Deploy **tidak akan berjalan** sehingga `gas/TakwimSPBM_Code.gs` wujud dalam repo (elak skrip penyegerak terpadam).
 - Sebelum push, Action membandingkan fail dalam Apps Script dengan fail dalam repo. Jika ada fail
   di Apps Script yang tiada dalam repo, deploy dihentikan supaya tiada apa-apa yang terpadam.
 - Jika rahsia `CLASPRC_JSON` belum ditetapkan, Action hanya memberi amaran dan tidak berbuat apa-apa.
@@ -65,7 +65,7 @@ Rekod peranti disimpan dalam Script Properties (`ak_...`), bukan Firebase. Fungs
 
 Sekali sahaja selepas deploy pertama: dalam editor Apps Script, jalankan **`ujiEmel`** > Benarkan.
 
-## Nota: jangan tulis `//` dalam rentetan JavaScript di index.html
+## Nota: jangan tulis `//` dalam rentetan JavaScript di TakwimSPBM_index.html
 
 Apps Script (HtmlService) menganggap `//` sebagai permulaan komen walaupun ia berada dalam rentetan, contohnya `'https://...'`. Baki baris itu dibuang dan halaman jadi kosong (ralat "Invalid or unexpected token"). Bina URL dengan `['https:','','hos.com','laluan'].join('/')`. URL dalam atribut HTML seperti `<link href="https://...">` tidak terjejas.
 

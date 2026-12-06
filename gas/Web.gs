@@ -22,7 +22,7 @@ var NAMA_SISTEM = 'Takwim SPBM PPD Subis';
 var KEKAL_ASAS = ['31e287291bf2a6079375909e147659d4a5adc94937cd90dedf8e6359f670aac9'];
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('index')
+  return HtmlService.createHtmlOutputFromFile('TakwimSPBM_index')
     .setTitle('Takwim SPBM 2026 - PPD Subis')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -511,7 +511,7 @@ function rahsiaFirebase_() {
   return p.getProperty('FIREBASE_SECRET') || p.getProperty('FIREBASE_SECRET.') || '';
 }
 
-/** Baca/tulis Firebase (FIREBASE_DATABASE_URL dan FIREBASE_PATH dari Code.gs). */
+/** Baca/tulis Firebase (FIREBASE_DATABASE_URL dan FIREBASE_PATH dari TakwimSPBM_Code.gs). */
 function fb_(kaedah, badan, kunci) {
   return fbLaluan_(FIREBASE_PATH + (kunci ? '/' + kunci : ''), kaedah, badan);
 }
