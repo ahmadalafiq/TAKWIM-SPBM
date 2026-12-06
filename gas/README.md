@@ -77,3 +77,15 @@ Bar sisi > **Import Excel / CSV**. Pengguna muat turun templat (`Program`, `Unit
 - Setiap import dilog di Firebase `takwim_import/<id>` (siapa, bila, fail, kunci program baharu, salinan asal program yang dikemas kini).
 - Program baharu ditanda `import_id`, `import_oleh`, `import_pada` dan dipaparkan dengan tag "Import".
 - `batalImport` memadam program baharu daripada import itu, memulihkan program yang dikemas kini, dan membuang baris berkaitan dalam Sheet Responses.
+
+## Akses kekal (tanpa kod)
+
+Akaun **Akses kekal** log masuk dengan emel sahaja pada mana-mana peranti: tiada kod 6 digit,
+tiada had 30 hari dan tiada had peranti. Senarai disimpan dalam Script Property `KEKAL_EMEL`.
+
+- Admin urus di **Pengurusan Akaun > Akses kekal**: tambah emel baharu, atau tekan **Jadikan kekal**
+  pada akaun sedia ada. Lencana **Kekal** dipaparkan. **Tarik balik** menamatkan sesi kekal serta-merta.
+- Hanya emel `@moe-dl.edu.my` dibenarkan.
+- `KEKAL_ASAS` dalam `gas/Web.gs` menyimpan sha256 emel akses kekal awal (bukan emel sebenar, kerana
+  repo awam). Ia dimasukkan ke senarai sekali sahaja; jika admin tarik balik, ia tidak ditambah semula.
+- Risiko: tiada rahsia diperlukan, jadi sesiapa yang tahu emel akaun kekal boleh log masuk sebagai akaun itu.
